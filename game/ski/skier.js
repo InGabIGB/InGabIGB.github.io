@@ -38,8 +38,8 @@ function createRig() {
   const bindings = makeMaterial(0xc5e0dc, 0.35, 0.18);
 
   const torso = addBox(rig, [0.53, 0.75, 0.34], jacket, [0, 0.08, 0], [0.12, 0, 0]);
-  addBox(rig, [0.28, 0.43, 0.29], pants, [-0.17, -0.46, 0.04], [0.13, 0, -0.08]);
-  addBox(rig, [0.28, 0.43, 0.29], pants, [0.17, -0.46, 0.04], [0.13, 0, 0.08]);
+  const leftLeg = addBox(rig, [0.28, 0.43, 0.29], pants, [-0.17, -0.46, 0.04], [0.13, 0, -0.08]);
+  const rightLeg = addBox(rig, [0.28, 0.43, 0.29], pants, [0.17, -0.46, 0.04], [0.13, 0, 0.08]);
 
   const head = new THREE.Group();
   head.position.set(0, 0.57, 0.04);
@@ -68,11 +68,21 @@ function createRig() {
 
   const leftSki = addBox(rig, [0.19, 0.075, 2.4], skis, [-0.29, -0.79, 0.23], [0, 0, -0.015]);
   const rightSki = addBox(rig, [0.19, 0.075, 2.4], skis, [0.29, -0.79, 0.23], [0, 0, 0.015]);
-  for (const x of [-0.29, 0.29]) {
-    addBox(rig, [0.22, 0.11, 0.35], bindings, [x, -0.73, 0.18]);
-  }
+  addBox(leftSki, [0.22, 0.11, 0.35], bindings, [0, 0.06, -0.05]);
+  addBox(rightSki, [0.22, 0.11, 0.35], bindings, [0, 0.06, -0.05]);
 
-  return { root, rig, torso, head, leftArm, rightArm, leftSki, rightSki };
+  const ragdollParts = [
+    { name: "torso", object: torso, mass: 3.2, halfExtents: [0.265, 0.375, 0.17], radius: 0.48 },
+    { name: "head", object: head, mass: 0.7, radius: 0.22 },
+    { name: "leftArm", object: leftArm, mass: 0.65, halfExtents: [0.15, 0.28, 0.14], shapeOffset: [-0.06, -0.2, 0.11], radius: 0.3 },
+    { name: "rightArm", object: rightArm, mass: 0.65, halfExtents: [0.15, 0.28, 0.14], shapeOffset: [0.06, -0.2, 0.11], radius: 0.3 },
+    { name: "leftLeg", object: leftLeg, mass: 1, halfExtents: [0.14, 0.215, 0.145], radius: 0.28 },
+    { name: "rightLeg", object: rightLeg, mass: 1, halfExtents: [0.14, 0.215, 0.145], radius: 0.28 },
+    { name: "leftSki", object: leftSki, mass: 0.45, halfExtents: [0.095, 0.038, 1.2], radius: 0.18 },
+    { name: "rightSki", object: rightSki, mass: 0.45, halfExtents: [0.095, 0.038, 1.2], radius: 0.18 }
+  ];
+
+  return { root, rig, torso, head, leftArm, rightArm, leftSki, rightSki, ragdollParts };
 }
 
 function createInitialState() {
@@ -99,6 +109,8 @@ function createInitialState() {
     distance: 0,
     crashed: false,
     crashTimer: 0,
+    crashFinished: false,
+    switchStance: false,
     crouch: 0,
     previousZ: 0
   };
@@ -108,11 +120,12 @@ export function createSkier(scene, terrain) {
   const model = createRig();
   const state = createInitialState();
   scene.add(model.root);
+  const ragdoll = { bodies: [], joints: [], connected: new Set() };
 
   function setPose() {
     const crouch = state.crouch;
     model.root.position.set(state.x, state.y + 0.9 - (state.airborne ? 0 : crouch * 0.2), state.z);
-    model.root.rotation.set(0, state.yaw, state.bank);
+    model.root.rotation.set(0, state.yaw + (state.switchStance ? Math.PI : 0), state.bank);
     model.rig.rotation.set(state.airPitch, state.airSpin, state.bank * 0.45);
     model.torso.rotation.x = state.airborne ? state.airPitch * 0.18 : -0.13 - crouch * 0.28;
     model.head.rotation.x = state.grab ? 0.3 : 0;
@@ -122,14 +135,165 @@ export function createSkier(scene, terrain) {
     model.rightSki.rotation.y = -state.bank * 0.24;
   }
 
+  function localAnchor(body, anchor) {
+    return new THREE.Vector3(...anchor).applyQuaternion(body.quaternion).add(body.position);
+  }
+
+  function addJoint(bodies, partA, anchorA, partB, anchorB) {
+    ragdoll.joints.push({
+      a: bodies.get(partA),
+      b: bodies.get(partB),
+      anchorA: new THREE.Vector3(...anchorA),
+      anchorB: new THREE.Vector3(...anchorB)
+    });
+    ragdoll.connected.add(`${partA}:${partB}`);
+  }
+
+  function startRagdoll() {
+    scene.updateMatrixWorld(true);
+    const bodies = new Map();
+    for (const part of model.ragdollParts) {
+      part.initialPosition = part.object.position.clone();
+      part.initialQuaternion = part.object.quaternion.clone();
+      part.initialScale = part.object.scale.clone();
+      scene.attach(part.object);
+      const body = {
+        part,
+        position: part.object.position.clone(),
+        quaternion: part.object.quaternion.clone(),
+        velocity: new THREE.Vector3(
+          state.vx + (Math.random() - 0.5) * 2.4,
+          Math.max(0, state.vy) + 1.2 + Math.random() * 1.8,
+          state.speed * 0.76 + (Math.random() - 0.5) * 2
+        ),
+        angularVelocity: new THREE.Vector3(
+          (Math.random() - 0.5) * 8 + state.bank * 2,
+          (Math.random() - 0.5) * 8,
+          (Math.random() - 0.5) * 10 + state.airPitch * 1.5
+        )
+      };
+      ragdoll.bodies.push(body);
+      bodies.set(part.name, body);
+    }
+
+    addJoint(bodies, "torso", [-0.01, 0.28, 0], "head", [0, -0.21, 0]);
+    addJoint(bodies, "torso", [-0.28, 0.25, 0], "leftArm", [0, 0, 0]);
+    addJoint(bodies, "torso", [0.28, 0.25, 0], "rightArm", [0, 0, 0]);
+    addJoint(bodies, "torso", [-0.16, -0.37, 0.02], "leftLeg", [0, 0.19, 0]);
+    addJoint(bodies, "torso", [0.16, -0.37, 0.02], "rightLeg", [0, 0.19, 0]);
+    addJoint(bodies, "leftLeg", [-0.12, -0.19, 0.08], "leftSki", [0, 0.03, -0.05]);
+    addJoint(bodies, "rightLeg", [0.12, -0.19, 0.08], "rightSki", [0, 0.03, -0.05]);
+  }
+
+  function supportHeight(body) {
+    const { part } = body;
+    if (!part.halfExtents) return part.radius;
+    const [halfX, halfY, halfZ] = part.halfExtents;
+    const axisX = new THREE.Vector3(1, 0, 0).applyQuaternion(body.quaternion);
+    const axisY = new THREE.Vector3(0, 1, 0).applyQuaternion(body.quaternion);
+    const axisZ = new THREE.Vector3(0, 0, 1).applyQuaternion(body.quaternion);
+    const offset = part.shapeOffset ? new THREE.Vector3(...part.shapeOffset).applyQuaternion(body.quaternion) : new THREE.Vector3();
+    return Math.abs(axisX.y) * halfX + Math.abs(axisY.y) * halfY + Math.abs(axisZ.y) * halfZ - offset.y;
+  }
+
+  function collideBodies() {
+    for (let first = 0; first < ragdoll.bodies.length; first += 1) {
+      const bodyA = ragdoll.bodies[first];
+      for (let second = first + 1; second < ragdoll.bodies.length; second += 1) {
+        const bodyB = ragdoll.bodies[second];
+        if (ragdoll.connected.has(`${bodyA.part.name}:${bodyB.part.name}`) ||
+            ragdoll.connected.has(`${bodyB.part.name}:${bodyA.part.name}`)) continue;
+        const delta = bodyB.position.clone().sub(bodyA.position);
+        const distance = delta.length();
+        const minimum = bodyA.part.radius + bodyB.part.radius;
+        if (distance >= minimum) continue;
+        if (distance < 1e-5) delta.set(0, 1, 0);
+        else delta.multiplyScalar(1 / distance);
+        const overlap = minimum - Math.max(distance, 1e-5);
+        const weightA = bodyB.part.mass / (bodyA.part.mass + bodyB.part.mass);
+        const weightB = 1 - weightA;
+        bodyA.position.addScaledVector(delta, -overlap * weightA * 0.55);
+        bodyB.position.addScaledVector(delta, overlap * weightB * 0.55);
+        const relative = bodyB.velocity.clone().sub(bodyA.velocity).dot(delta);
+        if (relative < 0) {
+          const impulse = -relative * 0.24;
+          bodyA.velocity.addScaledVector(delta, -impulse * weightA);
+          bodyB.velocity.addScaledVector(delta, impulse * weightB);
+        }
+      }
+    }
+  }
+
+  function updateRagdoll(dt) {
+    const step = Math.min(dt, 0.035);
+    for (const body of ragdoll.bodies) {
+      body.velocity.y -= GRAVITY * step;
+      body.velocity.multiplyScalar(Math.exp(-step * 0.12));
+      body.position.addScaledVector(body.velocity, step);
+      const angularSpeed = body.angularVelocity.length();
+      if (angularSpeed > 1e-4) {
+        const rotation = new THREE.Quaternion().setFromAxisAngle(
+          body.angularVelocity.clone().multiplyScalar(1 / angularSpeed),
+          angularSpeed * step
+        );
+        body.quaternion.premultiply(rotation).normalize();
+      }
+    }
+
+    for (let iteration = 0; iteration < 4; iteration += 1) {
+      for (const joint of ragdoll.joints) {
+        const pointA = localAnchor(joint.a, joint.anchorA);
+        const pointB = localAnchor(joint.b, joint.anchorB);
+        const difference = pointB.sub(pointA);
+        const length = difference.length();
+        if (length < 1e-5) continue;
+        const totalMass = joint.a.part.mass + joint.b.part.mass;
+        const correction = difference.clone().multiplyScalar(0.42);
+        const weightA = joint.b.part.mass / totalMass;
+        const weightB = joint.a.part.mass / totalMass;
+        joint.a.position.addScaledVector(correction, weightA);
+        joint.b.position.addScaledVector(correction, -weightB);
+        const normal = difference.normalize();
+        const relativeSpeed = joint.b.velocity.clone().sub(joint.a.velocity).dot(normal) * 0.24;
+        joint.a.velocity.addScaledVector(normal, relativeSpeed * weightA);
+        joint.b.velocity.addScaledVector(normal, -relativeSpeed * weightB);
+      }
+      collideBodies();
+    }
+
+    for (const body of ragdoll.bodies) {
+      const ground = terrain.heightAt(body.position.x, body.position.z);
+      const floor = ground + supportHeight(body);
+      if (body.position.y < floor) {
+        body.position.y = floor;
+        if (body.velocity.y < 0) body.velocity.y *= -0.16;
+        body.velocity.x *= 0.88;
+        body.velocity.z *= 0.96;
+        body.angularVelocity.multiplyScalar(0.94);
+      }
+      body.part.object.position.copy(body.position);
+      body.part.object.quaternion.copy(body.quaternion);
+    }
+
+    const torso = ragdoll.bodies.find((body) => body.part.name === "torso");
+    if (torso) {
+      state.x = torso.position.x;
+      state.y = torso.position.y - 0.08;
+      state.z = torso.position.z;
+      state.vx = torso.velocity.x;
+      state.speed = Math.max(0, torso.velocity.z);
+    }
+  }
+
   function crash() {
     if (state.crashed) return null;
     state.crashed = true;
-    state.crashTimer = 1.15;
-    state.speed = 0;
-    state.vx = 0;
-    state.vy = 0;
+    state.crashTimer = 2.8;
+    state.crashFinished = false;
     state.grinding = false;
+    state.grab = false;
+    setPose();
+    startRagdoll();
     return { type: "crash" };
   }
 
@@ -148,11 +312,13 @@ export function createSkier(scene, terrain) {
   function update(dt, input) {
     const events = [];
     if (state.crashed) {
+      dt = Math.min(dt, 0.035);
       state.crashTimer -= dt;
-      state.bank = THREE.MathUtils.damp(state.bank, 1.2, 4, dt);
-      state.airPitch += dt * 3;
-      setPose();
-      if (state.crashTimer <= 0) events.push({ type: "crash-finished" });
+      updateRagdoll(dt);
+      if (state.crashTimer <= 0 && !state.crashFinished) {
+        state.crashFinished = true;
+        events.push({ type: "crash-finished" });
+      }
       return events;
     }
 
@@ -296,6 +462,15 @@ export function createSkier(scene, terrain) {
   }
 
   function reset() {
+    for (const body of ragdoll.bodies) {
+      model.rig.add(body.part.object);
+      body.part.object.position.copy(body.part.initialPosition);
+      body.part.object.quaternion.copy(body.part.initialQuaternion);
+      body.part.object.scale.copy(body.part.initialScale);
+    }
+    ragdoll.bodies.length = 0;
+    ragdoll.joints.length = 0;
+    ragdoll.connected.clear();
     Object.assign(state, createInitialState());
     state.y = terrain.heightAt(0, 0);
     state.speed = 9;
@@ -305,7 +480,12 @@ export function createSkier(scene, terrain) {
   }
 
   setPose();
-  return { model, state, update, jump, reset };
+  function toggleStance() {
+    state.switchStance = !state.switchStance;
+    setPose();
+    return state.switchStance;
+  }
+  return { model, state, update, jump, reset, toggleStance };
 }
 
 export { PLAYABLE_EDGE };

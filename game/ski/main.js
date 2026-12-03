@@ -367,8 +367,8 @@ function frame() {
 function isGameKey(key, code) {
   return [
     "arrowup", "arrowdown", "arrowleft", "arrowright", " ", "space",
-    "z", "q", "s", "d", "w", "a", "keyw", "keya", "keys", "keyd"
-  ].includes(key) || ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyW", "KeyA", "KeyS", "KeyD"].includes(code);
+    "z", "q", "s", "d", "w", "a", "x", "keyw", "keya", "keys", "keyd", "keyx"
+  ].includes(key) || ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyW", "KeyA", "KeyS", "KeyD", "KeyX"].includes(code);
 }
 
 window.addEventListener("keydown", (event) => {
@@ -388,6 +388,11 @@ window.addEventListener("keydown", (event) => {
 
   if (key === "r" && !event.repeat) {
     restartFromKey();
+  }
+
+  if (key === "x" && !event.repeat && game.state === "playing") {
+    const switched = skier.toggleStance();
+    showFeed(switched ? "Ski en switch" : "Position normale", 1.4, "STANCE");
   }
 
   if (game.state === "ready" && isGameKey(key, code) && key !== "arrowleft" && key !== "arrowright") {
