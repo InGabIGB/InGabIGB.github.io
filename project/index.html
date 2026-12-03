@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <meta name="description" content="Les projets et dépôts publics d’InGab.">
+    <title>Projets — InGab</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f5f4ef;
+        --ink: #17231f;
+        --muted: #65716b;
+        --line: #dedfd7;
+        --green: #c9f36a;
+        --deep-green: #174e3c;
+        --serif: Georgia, "Times New Roman", serif;
+        --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .shell {
+        width: min(1120px, calc(100% - 64px));
+        margin-inline: auto;
+      }
+
+      .topbar,
+      .wordmark,
+      .nav,
+      .nav a,
+      .project-link,
+      .footer {
+        display: flex;
+        align-items: center;
+      }
+
+      .topbar {
+        min-height: 88px;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .wordmark {
+        gap: 11px;
+        font-size: 15px;
+        font-weight: 720;
+        letter-spacing: -0.04em;
+      }
+
+      .mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--ink);
+        color: var(--green);
+        font-family: var(--serif);
+        font-size: 17px;
+        font-style: italic;
+      }
+
+      .nav {
+        gap: 26px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .nav a:hover,
+      .nav a:focus-visible,
+      .project-link:hover {
+        color: var(--deep-green);
+      }
+
+      .nav .nav-cta {
+        padding: 11px 16px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--ink);
+      }
+
+      .intro {
+        max-width: 760px;
+        padding-block: 94px 48px;
+      }
+
+      .kicker {
+        margin: 0 0 19px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(52px, 8vw, 88px);
+        font-weight: 550;
+        letter-spacing: -0.085em;
+        line-height: 1;
+      }
+
+      h1 em {
+        color: var(--deep-green);
+        font-family: var(--serif);
+        font-weight: 400;
+      }
+
+      .intro-copy {
+        max-width: 510px;
+        margin: 22px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.8;
+      }
+
+      .project-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        padding-bottom: 96px;
+      }
+
+      .project-card {
+        display: flex;
+        min-height: 300px;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 27px;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        background: #fffefa;
+        transition: transform 180ms ease, box-shadow 180ms ease;
+      }
+
+      .project-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 38px rgba(32, 47, 38, 0.08);
+      }
+
+      .project-card.featured {
+        border-color: var(--deep-green);
+        background: var(--deep-green);
+        color: white;
+      }
+
+      .project-index {
+        color: #78827b;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .featured .project-index {
+        color: #c3d4c2;
+      }
+
+      .project-card h2 {
+        margin: 54px 0 10px;
+        font-size: 28px;
+        font-weight: 560;
+        letter-spacing: -0.06em;
+      }
+
+      .project-card p {
+        max-width: 410px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.75;
+      }
+
+      .featured p {
+        color: #d3ded2;
+      }
+
+      .project-link {
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 25px;
+        color: var(--deep-green);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .featured .project-link {
+        color: var(--green);
+      }
+
+      .footer {
+        min-height: 76px;
+        justify-content: space-between;
+        gap: 20px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .footer p {
+        margin: 0;
+      }
+
+      .footer a {
+        color: var(--ink);
+      }
+
+      @media (max-width: 680px) {
+        .shell {
+          width: min(100% - 40px, 560px);
+        }
+
+        .topbar {
+          min-height: 72px;
+        }
+
+        .nav {
+          gap: 15px;
+        }
+
+        .nav .nav-cta {
+          padding: 9px 12px;
+          font-size: 11px;
+        }
+
+        .intro {
+          padding-block: 73px 37px;
+        }
+
+        .project-list {
+          grid-template-columns: 1fr;
+          padding-bottom: 68px;
+        }
+
+        .project-card {
+          min-height: 260px;
+          padding: 23px;
+        }
+
+        .project-card h2 {
+          margin-top: 42px;
+        }
+
+        .footer {
+          align-items: flex-start;
+          flex-direction: column;
+          justify-content: center;
+          gap: 7px;
+          padding-block: 18px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="shell topbar">
+      <a class="wordmark" href="../" aria-label="InGab — accueil">
+        <span class="mark" aria-hidden="true">i.</span>
+        <span>InGab</span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="../">Accueil</a>
+        <a href="https://github.com/InGabIGB" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <main class="shell">
+      <section class="intro">
+        <p class="kicker">InGab / Projets</p>
+        <h1>Ce que je <em>fais.</em></h1>
+        <p class="intro-copy">
+          Ici, il y a le site et un lien vers mes dépôts GitHub. Je rajouterai
+          les autres projets ici quand ils seront prêts.
+        </p>
+      </section>
+
+      <section class="project-list" aria-label="Liste des projets">
+        <article class="project-card featured">
+          <span class="project-index">01 — Site perso</span>
+          <h2>ingab.me</h2>
+          <p>
+            Le site que tu es en train de visiter. Je m’en sers pour présenter
+            mes projets et regrouper les liens.
+          </p>
+          <a class="project-link" href="../">
+            Visiter le site <span aria-hidden="true">↗</span>
+          </a>
+        </article>
+
+        <article class="project-card">
+          <span class="project-index">02 — Dépôts publics</span>
+          <h2>Sur GitHub</h2>
+          <p>
+            Je publie aussi des essais et des projets sur GitHub. Retrouve
+            la liste complète sur mon profil.
+          </p>
+          <a class="project-link" href="https://github.com/InGabIGB" target="_blank" rel="noopener noreferrer">
+            Ouvrir mon profil <span aria-hidden="true">↗</span>
+          </a>
+        </article>
+      </section>
+    </main>
+
+    <footer class="shell footer">
+      <p>© <span id="year">2026</span> InGab</p>
+      <p>Projets perso · @InGabIGB</p>
+      <a href="../">Retour à l’accueil ↑</a>
+    </footer>
+    <script>
+      document.getElementById("year").textContent = new Date().getFullYear();
+    </script>
+  </body>
+</html>
