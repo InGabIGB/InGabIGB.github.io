@@ -8,14 +8,14 @@
     <title>Projets — InGab</title>
     <script>
       const savedTheme = localStorage.getItem("ingab-theme");
-      if (savedTheme === "light" || savedTheme === "dark") {
+      if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "ai") {
         document.documentElement.dataset.theme = savedTheme;
       }
-      const initialTheme = savedTheme === "light" || savedTheme === "dark"
+      const initialTheme = savedTheme === "light" || savedTheme === "dark" || savedTheme === "ai"
         ? savedTheme
         : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.querySelector('meta[name="theme-color"]').content =
-        initialTheme === "dark" ? "#0e1016" : "#f5f4ef";
+        initialTheme === "dark" ? "#0e1016" : initialTheme === "ai" ? "#fff3fa" : "#f5f4ef";
     </script>
     <style>
       :root {
@@ -47,6 +47,20 @@
         --tiny: #a1a7b6;
         --featured-muted: #e5e0f7;
         --featured-copy: #ded7f4;
+      }
+
+      :root[data-theme="ai"] {
+        color-scheme: light;
+        --paper: #fff3fa;
+        --ink: #26133f;
+        --muted: #725d87;
+        --line: #ead6f5;
+        --green: #ff4db8;
+        --deep-green: #6c3df4;
+        --surface: #fffcff;
+        --tiny: #8e6ab1;
+        --featured-muted: #fff0fb;
+        --featured-copy: #fff0fb;
       }
 
       @media (prefers-color-scheme: dark) {
@@ -190,6 +204,65 @@
 
       .theme-toggle[data-action-theme="light"] .icon-moon {
         display: none;
+      }
+
+      .ai-toggle {
+        display: inline-flex;
+        height: 40px;
+        align-items: center;
+        gap: 6px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--muted);
+        cursor: pointer;
+        font-family: var(--mono);
+        font-size: 10px;
+        white-space: nowrap;
+        transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
+      }
+
+      .ai-toggle:hover {
+        transform: translateY(-2px);
+        border-color: var(--deep-green);
+        color: var(--deep-green);
+      }
+
+      .ai-toggle:focus-visible {
+        outline: 2px solid var(--deep-green);
+        outline-offset: 3px;
+      }
+
+      .ai-toggle[aria-pressed="true"] {
+        border-color: transparent;
+        background: linear-gradient(110deg, #ff4db8, #7548ff 55%, #00cde8);
+        box-shadow: 0 6px 20px rgba(149, 65, 244, 0.3);
+        color: white;
+        animation: ai-pulse 2.4s ease-in-out infinite;
+      }
+
+      [data-theme="ai"] body {
+        background-image: linear-gradient(120deg, #fff2f8, #eee9ff, #e6fbff, #fff0dd);
+        background-size: 300% 300%;
+        animation: ai-gradient 18s ease infinite;
+      }
+
+      [data-theme="ai"] .project-card {
+        border-color: #dfc3ff;
+        box-shadow: 0 12px 36px rgba(153, 85, 227, 0.12);
+      }
+
+      [data-theme="ai"] .project-card.featured {
+        background: linear-gradient(135deg, #6c3df4, #ff4db8, #00cde8);
+        background-size: 250% 250%;
+        animation: reveal 700ms both, ai-gradient 13s ease infinite;
+      }
+
+      [data-theme="ai"] .project-card:not(.featured) {
+        background-image: linear-gradient(135deg, #fffaff, #f3edff, #e8fbff);
+        background-size: 250% 250%;
+        animation: reveal 700ms both, ai-gradient 18s ease infinite;
       }
 
       .intro {
@@ -337,6 +410,28 @@
         }
       }
 
+      @keyframes ai-gradient {
+        0%,
+        100% {
+          background-position: 0% 50%;
+        }
+
+        50% {
+          background-position: 100% 50%;
+        }
+      }
+
+      @keyframes ai-pulse {
+        0%,
+        100% {
+          box-shadow: 0 6px 20px rgba(149, 65, 244, 0.25);
+        }
+
+        50% {
+          box-shadow: 0 8px 26px rgba(255, 77, 184, 0.42);
+        }
+      }
+
       @media (max-width: 680px) {
         .shell {
           width: min(100% - 40px, 560px);
@@ -348,6 +443,12 @@
 
         .nav {
           gap: 15px;
+        }
+
+        .ai-toggle {
+          gap: 4px;
+          padding-inline: 8px;
+          font-size: 9px;
         }
 
         .nav a:first-child {
@@ -386,6 +487,18 @@
         }
       }
 
+      @media (max-width: 420px) {
+        .nav {
+          gap: 7px;
+        }
+
+        .ai-toggle {
+          gap: 4px;
+          padding-inline: 8px;
+          font-size: 9px;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -415,6 +528,9 @@
             <circle cx="12" cy="12" r="3.6" stroke="currentColor" stroke-width="1.7"/>
             <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
           </svg>
+        </button>
+        <button class="ai-toggle" id="ai-mode-toggle" type="button" aria-label="Activer le mode IA 2023" title="Activer le mode IA 2023" aria-pressed="false">
+          <span aria-hidden="true">✦</span><span>IA 2023</span>
         </button>
       </nav>
     </header>
@@ -466,6 +582,7 @@
 
       const themeRoot = document.documentElement;
       const themeToggle = document.getElementById("theme-toggle");
+      const aiModeToggle = document.getElementById("ai-mode-toggle");
       const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
       const themeColor = document.querySelector('meta[name="theme-color"]');
       const getTheme = () => themeRoot.dataset.theme || (systemTheme.matches ? "dark" : "light");
@@ -477,20 +594,53 @@
         themeToggle.setAttribute("aria-label", label);
         themeToggle.setAttribute("title", label);
         themeToggle.setAttribute("aria-pressed", String(currentTheme === "dark"));
-        themeColor.content = currentTheme === "dark" ? "#0e1016" : "#f5f4ef";
+        themeColor.content = currentTheme === "dark" ? "#0e1016" : currentTheme === "ai" ? "#fff3fa" : "#f5f4ef";
+      };
+      const updateAiModeToggle = () => {
+        const enabled = getTheme() === "ai";
+        const label = `${enabled ? "Désactiver" : "Activer"} le mode IA 2023`;
+        aiModeToggle.setAttribute("aria-pressed", String(enabled));
+        aiModeToggle.setAttribute("aria-label", label);
+        aiModeToggle.setAttribute("title", label);
       };
 
       themeToggle.addEventListener("click", () => {
         const nextTheme = getTheme() === "dark" ? "light" : "dark";
         themeRoot.dataset.theme = nextTheme;
         localStorage.setItem("ingab-theme", nextTheme);
+        localStorage.removeItem("ingab-theme-before-ai");
         updateThemeToggle();
+        updateAiModeToggle();
+      });
+
+      aiModeToggle.addEventListener("click", () => {
+        if (getTheme() === "ai") {
+          const previousTheme = localStorage.getItem("ingab-theme-before-ai");
+          if (previousTheme === "light" || previousTheme === "dark") {
+            themeRoot.dataset.theme = previousTheme;
+            localStorage.setItem("ingab-theme", previousTheme);
+          } else {
+            delete themeRoot.dataset.theme;
+            localStorage.removeItem("ingab-theme");
+          }
+          localStorage.removeItem("ingab-theme-before-ai");
+        } else {
+          localStorage.setItem("ingab-theme-before-ai", themeRoot.dataset.theme || "system");
+          themeRoot.dataset.theme = "ai";
+          localStorage.setItem("ingab-theme", "ai");
+        }
+        updateThemeToggle();
+        updateAiModeToggle();
       });
 
       systemTheme.addEventListener("change", () => {
-        if (!localStorage.getItem("ingab-theme")) updateThemeToggle();
+        if (!localStorage.getItem("ingab-theme")) {
+          updateThemeToggle();
+          updateAiModeToggle();
+        }
       });
       updateThemeToggle();
+      updateAiModeToggle();
     </script>
   </body>
 </html>
