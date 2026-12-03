@@ -125,7 +125,12 @@ export function createSkier(scene, terrain) {
   function setPose() {
     const crouch = state.crouch;
     model.root.position.set(state.x, state.y + 0.9 - (state.airborne ? 0 : crouch * 0.2), state.z);
-    model.root.rotation.set(0, state.yaw + (state.switchStance ? Math.PI : 0), state.bank);
+    const pitch = state.airborne
+      ? 0
+      : -Math.atan((terrain.heightAt(state.x, state.z + 1) - terrain.heightAt(state.x, state.z - 1)) * 0.5);
+    const crossSlope = Math.atan((terrain.heightAt(state.x + 1, state.z) - terrain.heightAt(state.x - 1, state.z)) * 0.5);
+    const bank = state.airborne ? state.bank : crossSlope - state.bank * 0.32;
+    model.root.rotation.set(pitch, state.yaw + (state.switchStance ? Math.PI : 0), bank);
     model.rig.rotation.set(state.airPitch, state.airSpin, state.bank * 0.45);
     model.torso.rotation.x = state.airborne ? state.airPitch * 0.18 : -0.13 - crouch * 0.28;
     model.head.rotation.x = state.grab ? 0.3 : 0;
@@ -364,11 +369,12 @@ export function createSkier(scene, terrain) {
         0,
         MAX_SPEED
       );
-      state.vx += turn * (4.8 + state.speed * 0.28) * dt;
-      state.vx *= Math.exp(-dt * (input.brake ? 2.8 : 1.12));
+      const carveSpeed = turn * Math.min(8.5, state.speed * 0.48);
+      state.vx = THREE.MathUtils.damp(state.vx, carveSpeed, input.brake ? 7 : 4.2, dt);
       state.x += state.vx * dt;
-      state.yaw = THREE.MathUtils.damp(state.yaw, Math.atan2(state.vx * 0.12, 1), 5, dt);
-      state.bank = THREE.MathUtils.damp(state.bank, -turn * 0.38 - state.vx * 0.035, 7, dt);
+      const targetYaw = Math.atan2(state.vx * 0.12, Math.max(4, state.speed));
+      state.yaw = THREE.MathUtils.damp(state.yaw, targetYaw, 3.8, dt);
+      state.bank = THREE.MathUtils.damp(state.bank, -turn * 0.24 - state.vx * 0.018, 5, dt);
       state.z += Math.max(1.8, state.speed) * dt;
       state.distance += Math.max(1.8, state.speed) * dt;
       state.y = terrain.heightAt(state.x, state.z);
@@ -397,14 +403,14 @@ export function createSkier(scene, terrain) {
       state.grab = Boolean(input.grab);
       state.hasGrab ||= state.grab;
       state.speed = THREE.MathUtils.clamp(state.speed - dt * 0.13, 0, MAX_SPEED);
-      state.vx += turn * 6.5 * dt;
-      state.vx *= Math.exp(-dt * 0.15);
+      const airCarveSpeed = turn * Math.min(10, Math.max(4, state.speed * 0.42));
+      state.vx = THREE.MathUtils.damp(state.vx, airCarveSpeed, 1.6, dt);
       state.x += state.vx * dt;
       state.z += state.speed * dt;
       state.distance += state.speed * dt;
       state.vy -= GRAVITY * dt;
       state.y += state.vy * dt;
-      state.airSpin += turn * 5.2 * dt;
+      state.airSpin += turn * 4.2 * dt;
       state.airPitch += ((input.accelerate ? -1 : 0) + (input.brake ? 1 : 0)) * 4.7 * dt;
       state.bank = THREE.MathUtils.damp(state.bank, -turn * 0.35, 4, dt);
 
@@ -425,9 +431,9 @@ export function createSkier(scene, terrain) {
         state.grab = false;
         events.push({ type: "grind-start" });
       } else if (state.y <= terrain.heightAt(state.x, state.z)) {
-        const upright = Math.abs(wrapAngle(state.airPitch)) < 0.92;
-        const aligned = Math.abs(state.vx) < Math.max(4, state.speed * 0.9) &&
-          Math.abs(wrapAngle(state.airSpin)) < 0.92;
+        const upright = Math.abs(wrapAngle(state.airPitch)) < 1.22;
+        const aligned = Math.abs(state.vx) < Math.max(7, state.speed * 1.15) &&
+          Math.abs(wrapAngle(state.airSpin)) < 1.18;
         if (!upright || !aligned) {
           events.push(crash());
         } else {
@@ -444,6 +450,9 @@ export function createSkier(scene, terrain) {
           state.airborne = false;
           state.y = terrain.heightAt(state.x, state.z);
           state.vy = 0;
+          state.vx *= 0.58;
+          state.yaw *= 0.5;
+          state.bank = 0;
           state.grab = false;
           state.hasGrab = false;
           state.speed = Math.min(MAX_SPEED, state.speed + 3.3);

@@ -235,7 +235,7 @@ function readInput() {
   const right = pressed("d", "arrowright", "keyd");
   const spaceHeld = pressed("space", " ");
   const input = {
-    turn: Number(right) - Number(left),
+    turn: Number(left) - Number(right),
     accelerate: pressed("z", "w", "arrowup", "keyw"),
     brake: pressed("s", "arrowdown", "keys"),
     grab: pressed("shift", "shiftleft", "shiftright"),
