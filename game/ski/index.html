@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#bcd5e0">
+    <meta name="description" content="Freestyle Ski : un jeu de ski 3D arcade. Carve, saute, grind et pose tes tricks.">
+    <title>Freestyle Ski — InGab.me</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+        }
+      }
+    </script>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <div id="game-viewport" class="game-viewport" aria-label="Vue du jeu de ski">
+        <div class="sky-wash" aria-hidden="true"></div>
+        <div class="hud hud-top">
+          <section class="telemetry" aria-label="Statistiques de la descente">
+            <div class="score-block">
+              <span class="hud-label">SCORE</span>
+              <strong id="score">000000</strong>
+            </div>
+            <span class="hud-divider" aria-hidden="true"></span>
+            <div class="speed-block">
+              <strong><span id="speed">0</span><small> km/h</small></strong>
+              <span class="hud-label">VITESSE</span>
+            </div>
+          </section>
+          <nav class="game-nav" aria-label="Navigation du jeu">
+            <button id="audio-toggle" class="icon-button" type="button" aria-label="Activer le son" title="Son activé">♫</button>
+            <a class="back-button" href="../"><span aria-hidden="true">←</span> Jeux</a>
+          </nav>
+        </div>
+
+        <div class="hud hud-bottom">
+          <div class="trick-feed" id="trick-feed" aria-live="polite">
+            <span class="feed-kicker">FLOW</span>
+            <strong id="trick-name">Trouve ta ligne</strong>
+          </div>
+          <details class="controls">
+            <summary><span aria-hidden="true">⌨</span> Commandes</summary>
+            <div class="controls-panel">
+              <div><kbd>Z</kbd><span>Accélérer / frontflip</span></div>
+              <div><kbd>S</kbd><span>Freiner / backflip</span></div>
+              <div><kbd>Q</kbd><kbd>D</kbd><span>Carver / spin / équilibre</span></div>
+              <div><kbd>←</kbd><kbd>→</kbd><span>Tourner</span></div>
+              <div><kbd>Espace</kbd><span>Maintenir puis relâcher : ollie</span></div>
+              <div><kbd>Maj</kbd><span>Grab en l’air</span></div>
+              <div><kbd>R</kbd><span>Recommencer</span></div>
+              <div><kbd>M</kbd><span>Son on / off</span></div>
+            </div>
+          </details>
+        </div>
+
+        <div id="start-screen" class="start-screen">
+          <div class="start-card">
+            <p class="start-kicker"><span class="live-dot"></span> ALPINE FREESTYLE</p>
+            <h1>Find your<br><em>line.</em></h1>
+            <p class="start-copy">Carve, charge tes ollies et enchaîne les tricks. Évite de poser les skis de travers.</p>
+            <button id="start-button" class="start-button" type="button">Lancer le run <span aria-hidden="true">→</span></button>
+            <span class="start-hint">CLAVIER · ZQSD / FLÈCHES</span>
+          </div>
+        </div>
+
+        <div id="crash-screen" class="crash-screen" hidden>
+          <div class="crash-card">
+            <span class="crash-kicker">RUN TERMINÉ</span>
+            <h2>Dans la poudreuse.</h2>
+            <p id="run-summary">Ton run est enregistré.</p>
+            <button id="restart-button" class="start-button" type="button">Repartir <span aria-hidden="true">↻</span></button>
+          </div>
+        </div>
+
+        <p id="loading-message" class="loading-message" role="status">Préparation de la montagne…</p>
+        <noscript><p class="loading-message">Ce jeu a besoin de JavaScript pour fonctionner.</p></noscript>
+      </div>
+      <footer class="game-footer">
+        <span>FREESTYLE SKI <i> / </i> ENCORE UN RUN</span>
+        <span>Conçu pour clavier · aucun téléchargement</span>
+      </footer>
+    </main>
+  </body>
+</html>

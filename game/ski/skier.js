@@ -1,0 +1,311 @@
+import * as THREE from "three";
+
+const GRAVITY = 19;
+const MAX_SPEED = 38;
+const PLAYABLE_EDGE = 34;
+const WRAP = Math.PI * 2;
+
+function makeMaterial(color, roughness = 0.72, metalness = 0) {
+  return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+}
+
+function addBox(parent, size, material, position, rotation = [0, 0, 0]) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+  mesh.position.set(...position);
+  mesh.rotation.set(...rotation);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function wrapAngle(angle) {
+  return ((angle + Math.PI) % WRAP + WRAP) % WRAP - Math.PI;
+}
+
+function createRig() {
+  const root = new THREE.Group();
+  const rig = new THREE.Group();
+  root.add(rig);
+
+  const jacket = makeMaterial(0xd1563d);
+  const jacketDark = makeMaterial(0x7d3440);
+  const pants = makeMaterial(0x253744);
+  const helmet = makeMaterial(0xf0bd54, 0.42);
+  const goggles = makeMaterial(0x183341, 0.28, 0.38);
+  const skin = makeMaterial(0xd7a58d);
+  const skis = makeMaterial(0x202d38, 0.38, 0.12);
+  const bindings = makeMaterial(0xc5e0dc, 0.35, 0.18);
+
+  const torso = addBox(rig, [0.53, 0.75, 0.34], jacket, [0, 0.08, 0], [0.12, 0, 0]);
+  addBox(rig, [0.28, 0.43, 0.29], pants, [-0.17, -0.46, 0.04], [0.13, 0, -0.08]);
+  addBox(rig, [0.28, 0.43, 0.29], pants, [0.17, -0.46, 0.04], [0.13, 0, 0.08]);
+
+  const head = new THREE.Group();
+  head.position.set(0, 0.57, 0.04);
+  rig.add(head);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), skin);
+  face.position.y = 0.02;
+  face.castShadow = true;
+  head.add(face);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), helmet);
+  cap.position.y = 0.06;
+  cap.scale.set(1.05, 0.73, 1.05);
+  cap.castShadow = true;
+  head.add(cap);
+  addBox(head, [0.3, 0.075, 0.07], goggles, [0, -0.005, 0.177]);
+  addBox(head, [0.37, 0.08, 0.11], jacketDark, [0, -0.23, -0.02]);
+
+  const leftArm = new THREE.Group();
+  const rightArm = new THREE.Group();
+  leftArm.position.set(-0.31, 0.32, 0.01);
+  rightArm.position.set(0.31, 0.32, 0.01);
+  rig.add(leftArm, rightArm);
+  addBox(leftArm, [0.19, 0.55, 0.2], jacket, [-0.08, -0.2, 0.08], [0.08, 0, -0.36]);
+  addBox(rightArm, [0.19, 0.55, 0.2], jacket, [0.08, -0.2, 0.08], [0.08, 0, 0.36]);
+  addBox(leftArm, [0.13, 0.2, 0.16], goggles, [-0.15, -0.43, 0.19]);
+  addBox(rightArm, [0.13, 0.2, 0.16], goggles, [0.15, -0.43, 0.19]);
+
+  const leftSki = addBox(rig, [0.19, 0.075, 2.4], skis, [-0.29, -0.79, 0.23], [0, 0, -0.015]);
+  const rightSki = addBox(rig, [0.19, 0.075, 2.4], skis, [0.29, -0.79, 0.23], [0, 0, 0.015]);
+  for (const x of [-0.29, 0.29]) {
+    addBox(rig, [0.22, 0.11, 0.35], bindings, [x, -0.73, 0.18]);
+  }
+
+  return { root, rig, torso, head, leftArm, rightArm, leftSki, rightSki };
+}
+
+function createInitialState() {
+  return {
+    x: 0,
+    y: 0,
+    z: 0,
+    vx: 0,
+    vy: 0,
+    speed: 9,
+    yaw: 0,
+    bank: 0,
+    charging: 0,
+    airborne: false,
+    airPitch: 0,
+    airSpin: 0,
+    grab: false,
+    hasGrab: false,
+    grinding: false,
+    grindFeature: null,
+    grindTime: 0,
+    grindBalance: 0,
+    airTime: 0,
+    distance: 0,
+    crashed: false,
+    crashTimer: 0,
+    crouch: 0,
+    previousZ: 0
+  };
+}
+
+export function createSkier(scene, terrain) {
+  const model = createRig();
+  const state = createInitialState();
+  scene.add(model.root);
+
+  function setPose() {
+    const crouch = state.crouch;
+    model.root.position.set(state.x, state.y + 0.9 - (state.airborne ? 0 : crouch * 0.2), state.z);
+    model.root.rotation.set(0, state.yaw, state.bank);
+    model.rig.rotation.set(state.airPitch, state.airSpin, state.bank * 0.45);
+    model.torso.rotation.x = state.airborne ? state.airPitch * 0.18 : -0.13 - crouch * 0.28;
+    model.head.rotation.x = state.grab ? 0.3 : 0;
+    model.leftArm.rotation.z = state.grab ? -0.9 : -0.12 + state.bank * 0.4;
+    model.rightArm.rotation.z = state.grab ? 0.9 : 0.12 + state.bank * 0.4;
+    model.leftSki.rotation.y = -state.bank * 0.24;
+    model.rightSki.rotation.y = -state.bank * 0.24;
+  }
+
+  function crash() {
+    if (state.crashed) return null;
+    state.crashed = true;
+    state.crashTimer = 1.15;
+    state.speed = 0;
+    state.vx = 0;
+    state.vy = 0;
+    state.grinding = false;
+    return { type: "crash" };
+  }
+
+  function jump(charge = state.charging, kickerBoost = 0) {
+    if (state.airborne || state.grinding || state.crashed) return null;
+    state.airborne = true;
+    state.airTime = 0;
+    state.airPitch = 0;
+    state.airSpin = 0;
+    state.hasGrab = false;
+    state.vy = 5.3 + Math.min(charge, 1.4) * 5.1 + kickerBoost;
+    state.charging = 0;
+    return { type: "jump", kicker: kickerBoost > 0 };
+  }
+
+  function update(dt, input) {
+    const events = [];
+    if (state.crashed) {
+      state.crashTimer -= dt;
+      state.bank = THREE.MathUtils.damp(state.bank, 1.2, 4, dt);
+      state.airPitch += dt * 3;
+      setPose();
+      if (state.crashTimer <= 0) events.push({ type: "crash-finished" });
+      return events;
+    }
+
+    dt = Math.min(dt, 0.035);
+    const turn = THREE.MathUtils.clamp(input.turn || 0, -1, 1);
+    if (state.grinding && state.grindFeature) {
+      state.grindTime += dt;
+      state.grindBalance = THREE.MathUtils.damp(state.grindBalance, turn, 5, dt);
+      state.speed = Math.max(7, state.speed - dt * 1.8);
+      state.x = THREE.MathUtils.damp(state.x, state.grindFeature.x, 12, dt);
+      state.z += state.speed * dt;
+      state.y = state.grindFeature.y - 0.92;
+      state.bank = state.grindBalance * 0.2;
+      state.airSpin = 0;
+      state.airPitch = 0;
+      state.crouch = input.spaceHeld ? 0.35 : 0;
+      if (input.spaceReleased) {
+        state.grinding = false;
+        const event = jump(0.3, 2.4);
+        if (event) events.push(event, { type: "grind-pop", duration: state.grindTime });
+      } else if (Math.abs(state.grindBalance) > 0.98) {
+        events.push(crash());
+      } else if (Math.abs(state.z - state.grindFeature.z) > state.grindFeature.length * 0.56) {
+        state.grinding = false;
+        events.push({ type: "grind-end", duration: state.grindTime });
+        state.grindTime = 0;
+        state.grindFeature = null;
+      }
+      setPose();
+      return events.filter(Boolean);
+    }
+
+    if (!state.airborne) {
+      state.crouch = input.spaceHeld ? Math.min(1, state.crouch + dt * 2.8) : Math.max(0, state.crouch - dt * 5);
+      if (input.spaceHeld) state.charging = Math.min(1.4, state.charging + dt);
+
+      const slope = Math.max(0, terrain.heightAt(state.x, state.z) - terrain.heightAt(state.x, state.z + 1));
+      const tuckAcceleration = input.accelerate ? 7.6 : 0;
+      const brakeAcceleration = input.brake ? 18 : 0;
+      const speedDrag = 0.16 + state.speed * 0.005;
+      state.speed = THREE.MathUtils.clamp(
+        state.speed + (GRAVITY * slope * 0.76 + tuckAcceleration - brakeAcceleration - speedDrag) * dt,
+        0,
+        MAX_SPEED
+      );
+      state.vx += turn * (4.8 + state.speed * 0.28) * dt;
+      state.vx *= Math.exp(-dt * (input.brake ? 2.8 : 1.12));
+      state.x += state.vx * dt;
+      state.yaw = THREE.MathUtils.damp(state.yaw, Math.atan2(state.vx * 0.12, 1), 5, dt);
+      state.bank = THREE.MathUtils.damp(state.bank, -turn * 0.38 - state.vx * 0.035, 7, dt);
+      state.z += Math.max(1.8, state.speed) * dt;
+      state.distance += Math.max(1.8, state.speed) * dt;
+      state.y = terrain.heightAt(state.x, state.z);
+
+      if (Math.abs(state.x) > PLAYABLE_EDGE) events.push(crash());
+
+      const features = terrain.nearbyFeatures(state.x, state.z, 5.5);
+      const kicker = features.find(
+        (feature) => feature.type === "kicker" &&
+          !feature.used &&
+          Math.abs(feature.x - state.x) < 3.3 &&
+          state.z >= feature.z - 1.5 &&
+          state.z <= feature.z + 2.3
+      );
+      if (kicker && !state.crashed) {
+        kicker.used = true;
+        const event = jump(state.charging, 3.7);
+        if (event) events.push(event, { type: "kicker" });
+      } else if (input.spaceReleased) {
+        const event = jump(state.charging);
+        if (event) events.push(event);
+      }
+    } else {
+      state.airTime += dt;
+      state.crouch = 0;
+      state.grab = Boolean(input.grab);
+      state.hasGrab ||= state.grab;
+      state.speed = THREE.MathUtils.clamp(state.speed - dt * 0.13, 0, MAX_SPEED);
+      state.vx += turn * 6.5 * dt;
+      state.vx *= Math.exp(-dt * 0.15);
+      state.x += state.vx * dt;
+      state.z += state.speed * dt;
+      state.distance += state.speed * dt;
+      state.vy -= GRAVITY * dt;
+      state.y += state.vy * dt;
+      state.airSpin += turn * 5.2 * dt;
+      state.airPitch += ((input.accelerate ? -1 : 0) + (input.brake ? 1 : 0)) * 4.7 * dt;
+      state.bank = THREE.MathUtils.damp(state.bank, -turn * 0.35, 4, dt);
+
+      const rail = terrain.nearbyFeatures(state.x, state.z, 4.2).find(
+        (feature) => feature.type === "rail" &&
+          Math.abs(feature.x - state.x) < 1.8 &&
+          Math.abs(feature.y - (state.y + 0.9)) < 3.1 &&
+          state.airTime > 0.08
+      );
+      if (rail && (input.spaceHeld || Math.abs(rail.y - (state.y + 0.9)) < 1.8)) {
+        state.grinding = true;
+        state.grindFeature = rail;
+        state.grindTime = 0;
+        state.grindBalance = 0;
+        state.y = rail.y - 0.92;
+        state.vy = 0;
+        state.airborne = false;
+        state.grab = false;
+        events.push({ type: "grind-start" });
+      } else if (state.y <= terrain.heightAt(state.x, state.z)) {
+        const upright = Math.abs(wrapAngle(state.airPitch)) < 0.92;
+        const aligned = Math.abs(state.vx) < Math.max(4, state.speed * 0.9) &&
+          Math.abs(wrapAngle(state.airSpin)) < 0.92;
+        if (!upright || !aligned) {
+          events.push(crash());
+        } else {
+          const spins = Math.floor(Math.abs(state.airSpin) / WRAP);
+          const flips = Math.floor(Math.abs(state.airPitch) / WRAP);
+          const parts = [];
+          if (spins) parts.push(`${spins * 360} Spin`);
+          if (flips) parts.push(`${flips} Flip`);
+          if (state.grindTime > 0.4) parts.push("Rail Grind");
+          if (!parts.length) parts.push("Clean landing");
+          if (state.hasGrab && (spins || flips || state.grindTime > 0.4)) parts.push("Grab");
+          const base = 100 + spins * 420 + flips * 520 + (state.grindTime > 0.4 ? Math.round(state.grindTime * 180) : 0);
+          const points = Math.round(base * (state.hasGrab ? 1.65 : 1));
+          state.airborne = false;
+          state.y = terrain.heightAt(state.x, state.z);
+          state.vy = 0;
+          state.grab = false;
+          state.hasGrab = false;
+          state.speed = Math.min(MAX_SPEED, state.speed + 3.3);
+          events.push({ type: "landing", points, trick: parts.join(" + "), combo: 1 + spins + flips + (state.grindTime > 0.4 ? 1 : 0) });
+          state.grindTime = 0;
+          state.grindFeature = null;
+        }
+      }
+    }
+
+    if (!state.grinding && !state.airborne && input.spaceReleased) {
+      state.charging = 0;
+    }
+    setPose();
+    return events.filter(Boolean);
+  }
+
+  function reset() {
+    Object.assign(state, createInitialState());
+    state.y = terrain.heightAt(0, 0);
+    state.speed = 9;
+    model.root.rotation.set(0, 0, 0);
+    model.rig.rotation.set(0, 0, 0);
+    setPose();
+  }
+
+  setPose();
+  return { model, state, update, jump, reset };
+}
+
+export { PLAYABLE_EDGE };

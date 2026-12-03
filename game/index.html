@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1017">
+    <meta name="description" content="Les mini-jeux d’InGab.me : dévale la montagne, trouve ton flow et bats ton record.">
+    <title>Jeux — InGab.me</title>
+    <link rel="stylesheet" href="./hub.css">
+    <script src="./games.js" defer></script>
+  </head>
+  <body>
+    <div class="page-glow" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="../" aria-label="Retour au site InGab.me">
+        <span class="brand-mark" aria-hidden="true">i.</span>
+        <span>InGab<span class="brand-dot">.</span>me <small>ARCADE</small></span>
+      </a>
+      <a class="back-link" href="../"><span aria-hidden="true">←</span> Retour au site</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span> LE PETIT COIN POUR JOUER</p>
+          <h1>Choisis ton<br><span>prochain run.</span></h1>
+          <p class="lede">
+            Des petits jeux à lancer directement dans le navigateur.
+            Pas d’installation, juste le clavier et un peu de temps à perdre.
+          </p>
+          <a class="scroll-cue" href="#games">DÉCOUVRIR LES JEUX <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="mountain-art" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="mountain mountain-back"></div>
+          <div class="mountain mountain-front"></div>
+          <div class="slope-line line-one"></div>
+          <div class="slope-line line-two"></div>
+          <div class="art-label">ALPINE<br>PLAYGROUND</div>
+          <span class="art-coordinate">46° 32' N&nbsp; / &nbsp;07° 41' E</span>
+        </div>
+      </section>
+
+      <section class="games-section" id="games">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">01 / LA COLLECTION</p>
+            <h2>À toi de jouer.</h2>
+          </div>
+          <p class="section-note"><span class="status-dot"></span> DE NOUVEAUX JEUX ARRIVENT</p>
+        </div>
+        <div class="game-grid" id="game-grid" aria-live="polite">
+          <p class="loading">Préparation des jeux…</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <a class="brand footer-brand" href="../">
+          <span class="brand-mark" aria-hidden="true">i.</span>
+          <span>InGab<span class="brand-dot">.</span>me</span>
+        </a>
+        <p>Un clavier, un navigateur, et c’est parti.</p>
+        <a class="footer-top" href="#">RETOUR EN HAUT ↑</a>
+      </footer>
+    </main>
+  </body>
+</html>
