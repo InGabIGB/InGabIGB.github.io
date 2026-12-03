@@ -10,6 +10,17 @@
     >
     <title>InGab — Projets &amp; créations</title>
     <link rel="preconnect" href="https://avatars.githubusercontent.com">
+    <script>
+      const savedTheme = localStorage.getItem("ingab-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+      const initialTheme = savedTheme === "light" || savedTheme === "dark"
+        ? savedTheme
+        : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.querySelector('meta[name="theme-color"]').content =
+        initialTheme === "dark" ? "#0e1016" : "#f5f4ef";
+    </script>
     <style>
       :root {
         color-scheme: light;
@@ -19,9 +30,91 @@
         --line: #dedfd7;
         --green: #c9f36a;
         --deep-green: #174e3c;
+        --surface: #fffefa;
+        --surface-edge: #e4e6de;
+        --decor: #e6e8df;
+        --status-halo: #e6eed8;
+        --status: #83b848;
+        --avatar-bg: #dce5d2;
+        --faint: #d6d9d0;
+        --soft: #e9eee4;
+        --soft-edge: #d6dfd2;
+        --work-surface: #f8f8f3;
+        --tiny: #78827b;
+        --pill-ink: #4f5d55;
+        --subtle: #93a47e;
+        --art-bg: #174e3c;
+        --art-ink: #bad1ae;
+        --art-top: #dce8d5;
+        --art-line: rgba(226, 244, 208, 0.2);
+        --art-panel: rgba(13, 51, 38, 0.75);
+        --orbit: #dfe2d7;
+        --orbit-dot: #9ab25f;
         --serif: Georgia, "Times New Roman", serif;
         --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #0e1016;
+        --ink: #eef0f6;
+        --muted: #a1a7b6;
+        --line: #2c303d;
+        --green: #c7b5ff;
+        --deep-green: #b39aff;
+        --surface: #161a24;
+        --surface-edge: #2a3040;
+        --decor: #252b3a;
+        --status-halo: #2e2847;
+        --status: #a78bfa;
+        --avatar-bg: #29233d;
+        --faint: #343a4b;
+        --soft: #131620;
+        --soft-edge: #2b3040;
+        --work-surface: #191d29;
+        --tiny: #a1a7b6;
+        --pill-ink: #c2c7d4;
+        --subtle: #b39aff;
+        --art-bg: #211b37;
+        --art-ink: #d7ceff;
+        --art-top: #eee8ff;
+        --art-line: rgba(199, 181, 255, 0.2);
+        --art-panel: rgba(16, 12, 30, 0.78);
+        --orbit: #2a3040;
+        --orbit-dot: #b39aff;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]) {
+          color-scheme: dark;
+          --paper: #0e1016;
+          --ink: #eef0f6;
+          --muted: #a1a7b6;
+          --line: #2c303d;
+          --green: #c7b5ff;
+          --deep-green: #b39aff;
+          --surface: #161a24;
+          --surface-edge: #2a3040;
+          --decor: #252b3a;
+          --status-halo: #2e2847;
+          --status: #a78bfa;
+          --avatar-bg: #29233d;
+          --faint: #343a4b;
+          --soft: #131620;
+          --soft-edge: #2b3040;
+          --work-surface: #191d29;
+          --tiny: #a1a7b6;
+          --pill-ink: #c2c7d4;
+          --subtle: #b39aff;
+          --art-bg: #211b37;
+          --art-ink: #d7ceff;
+          --art-top: #eee8ff;
+          --art-line: rgba(199, 181, 255, 0.2);
+          --art-panel: rgba(16, 12, 30, 0.78);
+          --orbit: #2a3040;
+          --orbit-dot: #b39aff;
+        }
       }
 
       *,
@@ -41,6 +134,7 @@
         color: var(--ink);
         font-family: var(--sans);
         -webkit-font-smoothing: antialiased;
+        transition: background-color 200ms ease, color 200ms ease;
       }
 
       a {
@@ -112,6 +206,48 @@
         color: var(--ink);
       }
 
+      .theme-toggle {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 auto;
+        place-items: center;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+        transition: border-color 180ms ease, transform 180ms ease;
+      }
+
+      .theme-toggle:hover {
+        transform: rotate(-8deg);
+        border-color: var(--deep-green);
+      }
+
+      .theme-toggle:focus-visible {
+        outline: 2px solid var(--deep-green);
+        outline-offset: 3px;
+      }
+
+      .theme-toggle svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .theme-toggle .icon-sun {
+        display: none;
+      }
+
+      .theme-toggle[data-action-theme="light"] .icon-sun {
+        display: block;
+      }
+
+      .theme-toggle[data-action-theme="light"] .icon-moon {
+        display: none;
+      }
+
       .hero {
         position: relative;
         display: grid;
@@ -130,7 +266,7 @@
         right: 6%;
         width: 370px;
         height: 370px;
-        border: 1px solid #e6e8df;
+        border: 1px solid var(--decor);
         border-radius: 50%;
         content: "";
       }
@@ -151,8 +287,8 @@
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: #7cac39;
-        box-shadow: 0 0 0 4px #e6eed8;
+        background: var(--status);
+        box-shadow: 0 0 0 4px var(--status-halo);
         content: "";
       }
 
@@ -240,7 +376,7 @@
         position: absolute;
         width: 335px;
         height: 335px;
-        border: 1px solid #dfe2d7;
+        border: 1px solid var(--orbit);
         border-radius: 50%;
       }
 
@@ -264,7 +400,7 @@
         left: 18px;
         width: 5px;
         height: 5px;
-        background: #9ab25f;
+        background: var(--orbit-dot);
       }
 
       .profile-card {
@@ -272,9 +408,9 @@
         z-index: 1;
         width: min(290px, 82%);
         padding: 18px;
-        border: 1px solid #e4e6de;
+        border: 1px solid var(--surface-edge);
         border-radius: 20px;
-        background: rgba(255, 255, 252, 0.85);
+        background: var(--surface);
         box-shadow: 0 24px 70px rgba(32, 47, 38, 0.09);
         transform: rotate(3deg);
         transition: transform 300ms ease;
@@ -289,7 +425,7 @@
         align-items: center;
         justify-content: space-between;
         margin-bottom: 23px;
-        color: #78827b;
+        color: var(--tiny);
         font-family: var(--mono);
         font-size: 10px;
         letter-spacing: 0.05em;
@@ -305,7 +441,7 @@
         width: 5px;
         height: 5px;
         border-radius: 50%;
-        background: #d6d9d0;
+        background: var(--faint);
       }
 
       .avatar-wrap {
@@ -317,10 +453,10 @@
         display: block;
         width: 76px;
         height: 76px;
-        border: 3px solid white;
+        border: 3px solid var(--surface);
         border-radius: 50%;
-        background: #dce5d2;
-        box-shadow: 0 0 0 1px var(--line);
+        background: var(--avatar-bg);
+        box-shadow: 0 0 0 1px var(--surface-edge);
       }
 
       .avatar-status {
@@ -329,9 +465,9 @@
         bottom: 4px;
         width: 14px;
         height: 14px;
-        border: 3px solid white;
+        border: 3px solid var(--surface);
         border-radius: 50%;
-        background: #83b848;
+        background: var(--status);
       }
 
       .profile-card h2 {
@@ -373,7 +509,7 @@
         position: absolute;
         top: 52px;
         left: 13%;
-        color: #a4b86e;
+        color: var(--subtle);
         font-family: var(--serif);
         font-size: 37px;
       }
@@ -385,7 +521,7 @@
         padding: 12px 15px;
         border: 1px solid var(--line);
         border-radius: 12px;
-        background: #fffefa;
+        background: var(--surface);
         box-shadow: 0 12px 32px rgba(32, 47, 38, 0.06);
         color: var(--muted);
         font-family: var(--mono);
@@ -424,7 +560,7 @@
         padding: 8px 12px;
         border: 1px solid var(--line);
         border-radius: 999px;
-        color: #4f5d55;
+        color: var(--pill-ink);
         font-size: 11px;
       }
 
@@ -443,7 +579,7 @@
       }
 
       .section-kicker span {
-        color: #93a47e;
+        color: var(--subtle);
       }
 
       .about-copy h2,
@@ -481,7 +617,7 @@
       .detail-label {
         display: block;
         margin-bottom: 8px;
-        color: #869087;
+        color: var(--muted);
         font-family: var(--mono);
         font-size: 10px;
         letter-spacing: 0.06em;
@@ -495,7 +631,7 @@
 
       .work-section {
         padding: 76px 0 86px;
-        background: #e9eee4;
+        background: var(--soft);
       }
 
       .work-heading {
@@ -523,9 +659,9 @@
         min-height: 260px;
         grid-template-columns: 1fr 1fr;
         overflow: hidden;
-        border: 1px solid #d6dfd2;
+        border: 1px solid var(--soft-edge);
         border-radius: 18px;
-        background: #f8f8f3;
+        background: var(--work-surface);
       }
 
       .work-info {
@@ -537,7 +673,7 @@
       }
 
       .work-index {
-        color: #8b988d;
+        color: var(--tiny);
         font-family: var(--mono);
         font-size: 10px;
         letter-spacing: 0.08em;
@@ -574,7 +710,7 @@
         min-height: 260px;
         place-items: center;
         overflow: hidden;
-        background: var(--deep-green);
+        background: var(--art-bg);
       }
 
       .work-art::before,
@@ -582,7 +718,7 @@
         position: absolute;
         width: 310px;
         height: 310px;
-        border: 1px solid rgba(226, 244, 208, 0.2);
+        border: 1px solid var(--art-line);
         border-radius: 50%;
         content: "";
       }
@@ -609,7 +745,7 @@
         padding: 17px;
         border: 1px solid rgba(255, 255, 255, 0.23);
         border-radius: 12px;
-        background: rgba(13, 51, 38, 0.75);
+        background: var(--art-panel);
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
         transform: rotate(-3deg);
       }
@@ -619,14 +755,14 @@
         justify-content: space-between;
         padding-bottom: 13px;
         border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-        color: #dce8d5;
+        color: var(--art-top);
         font-family: var(--mono);
         font-size: 9px;
       }
 
       .art-code {
         padding-top: 15px;
-        color: #bad1ae;
+        color: var(--art-ink);
         font-family: var(--mono);
         font-size: 10px;
         line-height: 1.9;
@@ -877,6 +1013,15 @@
         <a class="nav-cta" href="https://github.com/InGabIGB" target="_blank" rel="noopener noreferrer">
           GitHub <span aria-hidden="true">↗</span>
         </a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Passer au thème sombre" title="Passer au thème sombre" aria-pressed="false" data-action-theme="dark">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.2 15.1A8.3 8.3 0 0 1 8.9 3.8 8.4 8.4 0 1 0 20.2 15.1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.6" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
       </nav>
     </header>
 
@@ -1038,6 +1183,34 @@
     </footer>
     <script>
       document.getElementById("year").textContent = new Date().getFullYear();
+
+      const themeRoot = document.documentElement;
+      const themeToggle = document.getElementById("theme-toggle");
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      const getTheme = () => themeRoot.dataset.theme || (systemTheme.matches ? "dark" : "light");
+      const updateThemeToggle = () => {
+        const currentTheme = getTheme();
+        const nextTheme = currentTheme === "dark" ? "light" : "dark";
+        const label = `Passer au thème ${nextTheme === "dark" ? "sombre" : "clair"}`;
+        themeToggle.dataset.actionTheme = nextTheme;
+        themeToggle.setAttribute("aria-label", label);
+        themeToggle.setAttribute("title", label);
+        themeToggle.setAttribute("aria-pressed", String(currentTheme === "dark"));
+        themeColor.content = currentTheme === "dark" ? "#0e1016" : "#f5f4ef";
+      };
+
+      themeToggle.addEventListener("click", () => {
+        const nextTheme = getTheme() === "dark" ? "light" : "dark";
+        themeRoot.dataset.theme = nextTheme;
+        localStorage.setItem("ingab-theme", nextTheme);
+        updateThemeToggle();
+      });
+
+      systemTheme.addEventListener("change", () => {
+        if (!localStorage.getItem("ingab-theme")) updateThemeToggle();
+      });
+      updateThemeToggle();
     </script>
   </body>
 </html>

@@ -6,6 +6,17 @@
     <meta name="theme-color" content="#f5f4ef">
     <meta name="description" content="Les projets et dépôts publics d’InGab.">
     <title>Projets — InGab</title>
+    <script>
+      const savedTheme = localStorage.getItem("ingab-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+      const initialTheme = savedTheme === "light" || savedTheme === "dark"
+        ? savedTheme
+        : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.querySelector('meta[name="theme-color"]').content =
+        initialTheme === "dark" ? "#0e1016" : "#f5f4ef";
+    </script>
     <style>
       :root {
         color-scheme: light;
@@ -15,9 +26,43 @@
         --line: #dedfd7;
         --green: #c9f36a;
         --deep-green: #174e3c;
+        --surface: #fffefa;
+        --tiny: #78827b;
+        --featured-muted: #c3d4c2;
+        --featured-copy: #d3ded2;
         --serif: Georgia, "Times New Roman", serif;
         --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #0e1016;
+        --ink: #eef0f6;
+        --muted: #a1a7b6;
+        --line: #2c303d;
+        --green: #c7b5ff;
+        --deep-green: #b39aff;
+        --surface: #161a24;
+        --tiny: #a1a7b6;
+        --featured-muted: #e5e0f7;
+        --featured-copy: #ded7f4;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]) {
+          color-scheme: dark;
+          --paper: #0e1016;
+          --ink: #eef0f6;
+          --muted: #a1a7b6;
+          --line: #2c303d;
+          --green: #c7b5ff;
+          --deep-green: #b39aff;
+          --surface: #161a24;
+          --tiny: #a1a7b6;
+          --featured-muted: #e5e0f7;
+          --featured-copy: #ded7f4;
+        }
       }
 
       *,
@@ -37,6 +82,7 @@
         color: var(--ink);
         font-family: var(--sans);
         -webkit-font-smoothing: antialiased;
+        transition: background-color 200ms ease, color 200ms ease;
       }
 
       a {
@@ -104,6 +150,48 @@
         color: var(--ink);
       }
 
+      .theme-toggle {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 auto;
+        place-items: center;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+        transition: border-color 180ms ease, transform 180ms ease;
+      }
+
+      .theme-toggle:hover {
+        transform: rotate(-8deg);
+        border-color: var(--deep-green);
+      }
+
+      .theme-toggle:focus-visible {
+        outline: 2px solid var(--deep-green);
+        outline-offset: 3px;
+      }
+
+      .theme-toggle svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .theme-toggle .icon-sun {
+        display: none;
+      }
+
+      .theme-toggle[data-action-theme="light"] .icon-sun {
+        display: block;
+      }
+
+      .theme-toggle[data-action-theme="light"] .icon-moon {
+        display: none;
+      }
+
       .intro {
         max-width: 760px;
         padding-block: 94px 48px;
@@ -155,7 +243,7 @@
         padding: 27px;
         border: 1px solid var(--line);
         border-radius: 17px;
-        background: #fffefa;
+        background: var(--surface);
         transition: transform 180ms ease, box-shadow 180ms ease;
       }
 
@@ -171,7 +259,7 @@
       }
 
       .project-index {
-        color: #78827b;
+        color: var(--tiny);
         font-family: var(--mono);
         font-size: 10px;
         letter-spacing: 0.08em;
@@ -179,7 +267,7 @@
       }
 
       .featured .project-index {
-        color: #c3d4c2;
+        color: var(--featured-muted);
       }
 
       .project-card h2 {
@@ -198,7 +286,7 @@
       }
 
       .featured p {
-        color: #d3ded2;
+        color: var(--featured-copy);
       }
 
       .project-link {
@@ -242,6 +330,10 @@
 
         .nav {
           gap: 15px;
+        }
+
+        .nav a:first-child {
+          display: none;
         }
 
         .nav .nav-cta {
@@ -295,6 +387,15 @@
       <nav class="nav" aria-label="Navigation principale">
         <a href="../">Accueil</a>
         <a href="https://github.com/InGabIGB" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Passer au thème sombre" title="Passer au thème sombre" aria-pressed="false" data-action-theme="dark">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.2 15.1A8.3 8.3 0 0 1 8.9 3.8 8.4 8.4 0 1 0 20.2 15.1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.6" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
       </nav>
     </header>
 
@@ -342,6 +443,34 @@
     </footer>
     <script>
       document.getElementById("year").textContent = new Date().getFullYear();
+
+      const themeRoot = document.documentElement;
+      const themeToggle = document.getElementById("theme-toggle");
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      const getTheme = () => themeRoot.dataset.theme || (systemTheme.matches ? "dark" : "light");
+      const updateThemeToggle = () => {
+        const currentTheme = getTheme();
+        const nextTheme = currentTheme === "dark" ? "light" : "dark";
+        const label = `Passer au thème ${nextTheme === "dark" ? "sombre" : "clair"}`;
+        themeToggle.dataset.actionTheme = nextTheme;
+        themeToggle.setAttribute("aria-label", label);
+        themeToggle.setAttribute("title", label);
+        themeToggle.setAttribute("aria-pressed", String(currentTheme === "dark"));
+        themeColor.content = currentTheme === "dark" ? "#0e1016" : "#f5f4ef";
+      };
+
+      themeToggle.addEventListener("click", () => {
+        const nextTheme = getTheme() === "dark" ? "light" : "dark";
+        themeRoot.dataset.theme = nextTheme;
+        localStorage.setItem("ingab-theme", nextTheme);
+        updateThemeToggle();
+      });
+
+      systemTheme.addEventListener("change", () => {
+        if (!localStorage.getItem("ingab-theme")) updateThemeToggle();
+      });
+      updateThemeToggle();
     </script>
   </body>
 </html>
