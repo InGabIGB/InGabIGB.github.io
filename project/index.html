@@ -4,27 +4,24 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f4ef">
-    <meta name="description" content="Les projets et dépôts publics de Tuff.">
-    <title>Projets — Tuff</title>
+    <meta name="description" content="Les projets et dépôts publics d’InGab Trop IA.">
+    <title>Projets — InGab Trop IA</title>
     <script>
       const storedTheme = localStorage.getItem("ingab-theme");
-      const savedTheme = storedTheme === "ai" ? "tuff" : storedTheme;
-      if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "tuff") {
+      const savedTheme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : null;
+      if (storedTheme && !savedTheme) {
+        localStorage.removeItem("ingab-theme");
+      }
+      localStorage.removeItem("ingab-theme-before-ai");
+      localStorage.removeItem("ingab-theme-before-tuff");
+      if (savedTheme) {
         document.documentElement.dataset.theme = savedTheme;
       }
-      if (savedTheme !== storedTheme && savedTheme === "tuff") {
-        localStorage.setItem("ingab-theme", savedTheme);
-        const oldPreviousTheme = localStorage.getItem("ingab-theme-before-ai");
-        if (oldPreviousTheme && !localStorage.getItem("ingab-theme-before-tuff")) {
-          localStorage.setItem("ingab-theme-before-tuff", oldPreviousTheme);
-        }
-        localStorage.removeItem("ingab-theme-before-ai");
-      }
-      const initialTheme = savedTheme === "light" || savedTheme === "dark" || savedTheme === "tuff"
+      const initialTheme = savedTheme
         ? savedTheme
         : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.querySelector('meta[name="theme-color"]').content =
-        initialTheme === "dark" ? "#0e1016" : initialTheme === "tuff" ? "#ff0000" : "#f5f4ef";
+        initialTheme === "dark" ? "#0e1016" : "#f5f4ef";
     </script>
     <style>
       :root {
@@ -56,20 +53,6 @@
         --tiny: #a1a7b6;
         --featured-muted: #e5e0f7;
         --featured-copy: #ded7f4;
-      }
-
-      :root[data-theme="tuff"] {
-        color-scheme: light;
-        --paper: #00ff00;
-        --ink: #ff0000;
-        --muted: #ff0000;
-        --line: #ff0000;
-        --green: #00ff00;
-        --deep-green: #ff0000;
-        --surface: #00ff00;
-        --tiny: #00ff00;
-        --featured-muted: #00ff00;
-        --featured-copy: #ff0000;
       }
 
       @media (prefers-color-scheme: dark) {
@@ -213,69 +196,6 @@
 
       .theme-toggle[data-action-theme="light"] .icon-moon {
         display: none;
-      }
-
-      .tuff-toggle {
-        display: inline-flex;
-        height: 40px;
-        align-items: center;
-        gap: 6px;
-        padding: 0 11px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        background: var(--surface);
-        color: var(--muted);
-        cursor: pointer;
-        font-family: var(--mono);
-        font-size: 10px;
-        white-space: nowrap;
-        transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
-      }
-
-      .tuff-toggle:hover {
-        transform: translateY(-2px);
-        border-color: var(--deep-green);
-        color: var(--deep-green);
-      }
-
-      .tuff-toggle:focus-visible {
-        outline: 2px solid var(--deep-green);
-        outline-offset: 3px;
-      }
-
-      .tuff-toggle[aria-pressed="true"] {
-        border-color: transparent;
-        background: repeating-linear-gradient(45deg, #ff0000 0 8px, #00ff00 8px 16px);
-        box-shadow: 0 0 12px #ff0000, 0 0 24px #00ff00;
-        color: #ff0000;
-        animation: tuff-pulse 2.4s ease-in-out infinite;
-      }
-
-      [data-theme="tuff"] body {
-        background-image: repeating-linear-gradient(45deg, #ff0000 0 42px, #00ff00 42px 84px);
-        background-size: 180% 180%;
-        animation: tuff-background 3.2s linear infinite;
-      }
-
-      [data-theme="tuff"] body :is(h1, h2, h3, p, a, button, span, strong, .kicker, .project-index) {
-        color: #ff0000;
-        text-shadow: 2px 2px #00ff00, -2px -2px #0000ff;
-        animation: tuff-colors 3s ease-in-out infinite alternate;
-      }
-
-      [data-theme="tuff"] :is(.topbar, .intro, .project-list, .project-card, .footer) {
-        animation: tuff-wobble 3.4s ease-in-out infinite;
-      }
-
-      [data-theme="tuff"] .project-card {
-        border: 3px dashed #ff0000;
-        background-image: repeating-linear-gradient(135deg, #00ff00 0 18px, #ff0000 18px 36px);
-        background-size: 180% 180%;
-        box-shadow: 0 0 14px #ff0000, 0 0 28px #00ff00;
-      }
-
-      [data-theme="tuff"] .project-card.featured {
-        animation: tuff-wobble 2.7s ease-in-out infinite;
       }
 
       .intro {
@@ -423,58 +343,6 @@
         }
       }
 
-      @keyframes tuff-background {
-        0%,
-        100% {
-          background-position: 0% 0%;
-        }
-
-        50% {
-          background-position: 100% 100%;
-        }
-      }
-
-      @keyframes tuff-colors {
-        0%,
-        25% {
-          color: #ff0000;
-          text-shadow: 2px 2px #00ff00, -2px -2px #0000ff;
-        }
-
-        50%,
-        75% {
-          color: #00ff00;
-          text-shadow: -2px 2px #ff0000, 2px -2px #ff00ff;
-        }
-
-        100% {
-          color: #0000ff;
-          text-shadow: 2px -2px #ffff00, -2px 2px #00ff00;
-        }
-      }
-
-      @keyframes tuff-wobble {
-        0%,
-        100% {
-          transform: rotate(-1deg) translateY(0);
-        }
-
-        50% {
-          transform: rotate(1deg) translateY(-3px);
-        }
-      }
-
-      @keyframes tuff-pulse {
-        0%,
-        100% {
-          box-shadow: 0 0 12px #ff0000, 0 0 24px #00ff00;
-        }
-
-        50% {
-          box-shadow: 0 0 20px #00ff00, 0 0 36px #ff0000;
-        }
-      }
-
       @media (max-width: 680px) {
         .shell {
           width: min(100% - 40px, 560px);
@@ -486,12 +354,6 @@
 
         .nav {
           gap: 15px;
-        }
-
-        .tuff-toggle {
-          gap: 4px;
-          padding-inline: 8px;
-          font-size: 9px;
         }
 
         .nav a:first-child {
@@ -535,11 +397,6 @@
           gap: 7px;
         }
 
-        .tuff-toggle {
-          gap: 4px;
-          padding-inline: 8px;
-          font-size: 9px;
-        }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -556,9 +413,9 @@
   </head>
   <body>
     <header class="shell topbar">
-      <a class="wordmark" href="../" aria-label="Tuff — accueil">
-        <span class="mark" aria-hidden="true">t.</span>
-        <span>Tuff</span>
+      <a class="wordmark" href="../" aria-label="InGab Trop IA — accueil">
+        <span class="mark" aria-hidden="true">i.</span>
+        <span>InGab Trop IA</span>
       </a>
       <nav class="nav" aria-label="Navigation principale">
         <a href="../">Accueil</a>
@@ -572,15 +429,12 @@
             <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
           </svg>
         </button>
-        <button class="tuff-toggle" id="tuff-mode-toggle" type="button" aria-label="Activer le mode Tuff" title="Activer le mode Tuff" aria-pressed="false">
-          <span aria-hidden="true">✦</span><span>Tuff</span>
-        </button>
       </nav>
     </header>
 
     <main class="shell">
       <section class="intro">
-        <p class="kicker">Tuff / Projets</p>
+        <p class="kicker">InGab Trop IA / Projets</p>
         <h1>Ce que je <em>fais.</em></h1>
         <p class="intro-copy">
           Du site perso aux jeux faits maison, voici ce que je construis et les
@@ -628,7 +482,7 @@
     </main>
 
     <footer class="shell footer">
-      <p>© <span id="year">2026</span> Tuff</p>
+      <p>© <span id="year">2026</span> InGab Trop IA</p>
       <p>Projets perso · @InGabIGB</p>
       <a href="../">Retour à l’accueil ↑</a>
     </footer>
@@ -637,7 +491,6 @@
 
       const themeRoot = document.documentElement;
       const themeToggle = document.getElementById("theme-toggle");
-      const tuffModeToggle = document.getElementById("tuff-mode-toggle");
       const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
       const themeColor = document.querySelector('meta[name="theme-color"]');
       const getTheme = () => themeRoot.dataset.theme || (systemTheme.matches ? "dark" : "light");
@@ -649,53 +502,22 @@
         themeToggle.setAttribute("aria-label", label);
         themeToggle.setAttribute("title", label);
         themeToggle.setAttribute("aria-pressed", String(currentTheme === "dark"));
-        themeColor.content = currentTheme === "dark" ? "#0e1016" : currentTheme === "tuff" ? "#ff0000" : "#f5f4ef";
-      };
-      const updateTuffModeToggle = () => {
-        const enabled = getTheme() === "tuff";
-        const label = `${enabled ? "Désactiver" : "Activer"} le mode Tuff`;
-        tuffModeToggle.setAttribute("aria-pressed", String(enabled));
-        tuffModeToggle.setAttribute("aria-label", label);
-        tuffModeToggle.setAttribute("title", label);
+        themeColor.content = currentTheme === "dark" ? "#0e1016" : "#f5f4ef";
       };
 
       themeToggle.addEventListener("click", () => {
         const nextTheme = getTheme() === "dark" ? "light" : "dark";
         themeRoot.dataset.theme = nextTheme;
         localStorage.setItem("ingab-theme", nextTheme);
-        localStorage.removeItem("ingab-theme-before-tuff");
         updateThemeToggle();
-        updateTuffModeToggle();
-      });
-
-      tuffModeToggle.addEventListener("click", () => {
-        if (getTheme() === "tuff") {
-          const previousTheme = localStorage.getItem("ingab-theme-before-tuff");
-          if (previousTheme === "light" || previousTheme === "dark") {
-            themeRoot.dataset.theme = previousTheme;
-            localStorage.setItem("ingab-theme", previousTheme);
-          } else {
-            delete themeRoot.dataset.theme;
-            localStorage.removeItem("ingab-theme");
-          }
-          localStorage.removeItem("ingab-theme-before-tuff");
-        } else {
-          localStorage.setItem("ingab-theme-before-tuff", themeRoot.dataset.theme || "system");
-          themeRoot.dataset.theme = "tuff";
-          localStorage.setItem("ingab-theme", "tuff");
-        }
-        updateThemeToggle();
-        updateTuffModeToggle();
       });
 
       systemTheme.addEventListener("change", () => {
         if (!localStorage.getItem("ingab-theme")) {
           updateThemeToggle();
-          updateTuffModeToggle();
         }
       });
       updateThemeToggle();
-      updateTuffModeToggle();
     </script>
   </body>
 </html>
