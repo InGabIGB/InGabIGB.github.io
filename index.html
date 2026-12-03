@@ -6,20 +6,29 @@
     <meta name="theme-color" content="#f5f4ef">
     <meta
       name="description"
-      content="Le site d’InGab : ses projets, ses expérimentations et ses liens."
+      content="Le site de Tuff : ses projets et ses liens."
     >
-    <title>InGab — Projets &amp; créations</title>
+    <title>Tuff — Projets &amp; créations</title>
     <link rel="preconnect" href="https://avatars.githubusercontent.com">
     <script>
-      const savedTheme = localStorage.getItem("ingab-theme");
-      if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "ai") {
+      const storedTheme = localStorage.getItem("ingab-theme");
+      const savedTheme = storedTheme === "ai" ? "tuff" : storedTheme;
+      if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "tuff") {
         document.documentElement.dataset.theme = savedTheme;
       }
-      const initialTheme = savedTheme === "light" || savedTheme === "dark" || savedTheme === "ai"
+      if (savedTheme !== storedTheme && savedTheme === "tuff") {
+        localStorage.setItem("ingab-theme", savedTheme);
+        const oldPreviousTheme = localStorage.getItem("ingab-theme-before-ai");
+        if (oldPreviousTheme && !localStorage.getItem("ingab-theme-before-tuff")) {
+          localStorage.setItem("ingab-theme-before-tuff", oldPreviousTheme);
+        }
+        localStorage.removeItem("ingab-theme-before-ai");
+      }
+      const initialTheme = savedTheme === "light" || savedTheme === "dark" || savedTheme === "tuff"
         ? savedTheme
         : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.querySelector('meta[name="theme-color"]').content =
-        initialTheme === "dark" ? "#0e1016" : initialTheme === "ai" ? "#fff3fa" : "#f5f4ef";
+        initialTheme === "dark" ? "#0e1016" : initialTheme === "tuff" ? "#ff0000" : "#f5f4ef";
     </script>
     <style>
       :root {
@@ -85,34 +94,34 @@
         --orbit-dot: #b39aff;
       }
 
-      :root[data-theme="ai"] {
+      :root[data-theme="tuff"] {
         color-scheme: light;
-        --paper: #fff3fa;
-        --ink: #26133f;
-        --muted: #725d87;
-        --line: #ead6f5;
-        --green: #ff4db8;
-        --deep-green: #6c3df4;
-        --surface: #fffcff;
-        --surface-edge: #e7d3ff;
-        --decor: #eed4ff;
-        --status-halo: #fbd4ff;
-        --status: #16c9f4;
-        --avatar-bg: #d8caff;
-        --faint: #f5bbeb;
-        --soft: #f5eaff;
-        --soft-edge: #e4caff;
-        --work-surface: #fff9fd;
-        --tiny: #8e6ab1;
-        --pill-ink: #4d3175;
-        --subtle: #ff8e4a;
-        --art-bg: #6c3df4;
-        --art-ink: #c8fff7;
-        --art-top: #fff3fb;
-        --art-line: rgba(255, 255, 255, 0.4);
-        --art-panel: rgba(37, 13, 91, 0.76);
-        --orbit: #ecd3ff;
-        --orbit-dot: #ff4db8;
+        --paper: #00ff00;
+        --ink: #ff0000;
+        --muted: #ff0000;
+        --line: #ff0000;
+        --green: #00ff00;
+        --deep-green: #ff0000;
+        --surface: #00ff00;
+        --surface-edge: #ff0000;
+        --decor: #00ff00;
+        --status-halo: #ff0000;
+        --status: #00ff00;
+        --avatar-bg: #ff0000;
+        --faint: #00ff00;
+        --soft: #ff0000;
+        --soft-edge: #00ff00;
+        --work-surface: #ff0000;
+        --tiny: #00ff00;
+        --pill-ink: #ff0000;
+        --subtle: #00ff00;
+        --art-bg: #ff0000;
+        --art-ink: #00ff00;
+        --art-top: #ff0000;
+        --art-line: rgba(0, 255, 0, 0.8);
+        --art-panel: rgba(0, 0, 0, 0.8);
+        --orbit: #ff0000;
+        --orbit-dot: #00ff00;
       }
 
       @media (prefers-color-scheme: dark) {
@@ -278,7 +287,7 @@
         display: none;
       }
 
-      .ai-toggle {
+      .tuff-toggle {
         display: inline-flex;
         height: 40px;
         align-items: center;
@@ -295,57 +304,59 @@
         transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
       }
 
-      .ai-toggle:hover {
+      .tuff-toggle:hover {
         transform: translateY(-2px);
         border-color: var(--deep-green);
         color: var(--deep-green);
       }
 
-      .ai-toggle:focus-visible {
+      .tuff-toggle:focus-visible {
         outline: 2px solid var(--deep-green);
         outline-offset: 3px;
       }
 
-      .ai-toggle[aria-pressed="true"] {
+      .tuff-toggle[aria-pressed="true"] {
         border-color: transparent;
-        background: linear-gradient(110deg, #ff4db8, #7548ff 55%, #00cde8);
-        box-shadow: 0 6px 20px rgba(149, 65, 244, 0.3);
-        color: white;
-        animation: ai-pulse 2.4s ease-in-out infinite;
+        background: repeating-linear-gradient(45deg, #ff0000 0 8px, #00ff00 8px 16px);
+        box-shadow: 0 0 12px #ff0000, 0 0 24px #00ff00;
+        color: #ff0000;
+        animation: tuff-pulse 2.4s ease-in-out infinite;
       }
 
-      [data-theme="ai"] body {
-        background-image: linear-gradient(120deg, #fff2f8, #eee9ff, #e6fbff, #fff0dd);
-        background-size: 300% 300%;
-        animation: ai-gradient 18s ease infinite;
+      [data-theme="tuff"] body {
+        background-image: repeating-linear-gradient(45deg, #ff0000 0 42px, #00ff00 42px 84px);
+        background-size: 180% 180%;
+        animation: tuff-background 3.2s linear infinite;
       }
 
-      [data-theme="ai"] .button {
-        border-color: transparent;
-        background: linear-gradient(110deg, #ff4db8, #7548ff 55%, #00cde8);
-        box-shadow: 0 9px 24px rgba(149, 65, 244, 0.22);
-        color: white;
+      [data-theme="tuff"] body :is(h1, h2, h3, p, a, button, span, strong, .eyebrow, .section-kicker, .detail-label, .detail-value, .card-top, .card-bottom, .profile-handle, .pill, .work-index, .project-index, .art-code) {
+        color: #ff0000;
+        text-shadow: 2px 2px #00ff00, -2px -2px #0000ff;
+        animation: tuff-colors 3s ease-in-out infinite alternate;
       }
 
-      [data-theme="ai"] .work-section {
-        background: linear-gradient(120deg, #f8e6ff, #e4faff, #fff0e2);
-        background-size: 250% 250%;
-        animation: ai-gradient 22s ease infinite;
+      [data-theme="tuff"] :is(.topbar, .hero, .intro-strip, .about-grid, .work-heading, .work-card, .contact, .profile-card, .project-card, .footer) {
+        animation: tuff-wobble 3.4s ease-in-out infinite;
       }
 
-      [data-theme="ai"] .work-card {
-        border-color: #dfc3ff;
-        box-shadow: 0 12px 36px rgba(153, 85, 227, 0.12);
+      [data-theme="tuff"] :is(.profile-card, .floating-note, .work-card, .project-card) {
+        border: 3px dashed #ff0000;
+        background-image: repeating-linear-gradient(135deg, #00ff00 0 18px, #ff0000 18px 36px);
+        background-size: 180% 180%;
+        box-shadow: 0 0 14px #ff0000, 0 0 28px #00ff00;
       }
 
-      [data-theme="ai"] .work-art {
-        background: linear-gradient(135deg, #6c3df4, #ff4db8, #00cde8);
-        background-size: 250% 250%;
-        animation: ai-gradient 12s ease infinite;
+      [data-theme="tuff"] :is(.button, .nav-cta, .work-link, .project-link) {
+        background: repeating-linear-gradient(90deg, #ff0000 0 16px, #00ff00 16px 32px);
+        box-shadow: 0 0 10px #ff0000, 0 0 18px #00ff00;
+        color: #ff0000;
+        animation: tuff-wobble 2.7s ease-in-out infinite;
       }
 
-      [data-theme="ai"] .profile-card {
-        box-shadow: 0 24px 70px rgba(152, 72, 230, 0.2);
+      [data-theme="tuff"] .work-art {
+        background: repeating-conic-gradient(#ff0000 0 12%, #00ff00 12% 24%);
+        background-size: 120px 120px;
+        animation: tuff-background 2.8s linear infinite;
       }
 
       .hero {
@@ -961,25 +972,55 @@
         }
       }
 
-      @keyframes ai-gradient {
+      @keyframes tuff-background {
         0%,
         100% {
-          background-position: 0% 50%;
+          background-position: 0% 0%;
         }
 
         50% {
-          background-position: 100% 50%;
+          background-position: 100% 100%;
         }
       }
 
-      @keyframes ai-pulse {
+      @keyframes tuff-colors {
+        0%,
+        25% {
+          color: #ff0000;
+          text-shadow: 2px 2px #00ff00, -2px -2px #0000ff;
+        }
+
+        50%,
+        75% {
+          color: #00ff00;
+          text-shadow: -2px 2px #ff0000, 2px -2px #ff00ff;
+        }
+
+        100% {
+          color: #0000ff;
+          text-shadow: 2px -2px #ffff00, -2px 2px #00ff00;
+        }
+      }
+
+      @keyframes tuff-wobble {
         0%,
         100% {
-          box-shadow: 0 6px 20px rgba(149, 65, 244, 0.25);
+          transform: rotate(-1deg) translateY(0);
         }
 
         50% {
-          box-shadow: 0 8px 26px rgba(255, 77, 184, 0.42);
+          transform: rotate(1deg) translateY(-3px);
+        }
+      }
+
+      @keyframes tuff-pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 12px #ff0000, 0 0 24px #00ff00;
+        }
+
+        50% {
+          box-shadow: 0 0 20px #00ff00, 0 0 36px #ff0000;
         }
       }
 
@@ -1124,7 +1165,7 @@
           gap: 7px;
         }
 
-        .ai-toggle {
+        .tuff-toggle {
           gap: 4px;
           padding-inline: 8px;
           font-size: 9px;
@@ -1155,9 +1196,9 @@
   </head>
   <body>
     <header class="shell topbar">
-      <a class="wordmark" href="#accueil" aria-label="InGab — accueil">
-        <span class="mark" aria-hidden="true">i.</span>
-        <span>InGab</span>
+      <a class="wordmark" href="#accueil" aria-label="Tuff — accueil">
+        <span class="mark" aria-hidden="true">t.</span>
+        <span>Tuff</span>
       </a>
       <nav class="nav" aria-label="Navigation principale">
         <a href="#apropos">À propos</a>
@@ -1174,8 +1215,8 @@
             <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
           </svg>
         </button>
-        <button class="ai-toggle" id="ai-mode-toggle" type="button" aria-label="Activer le mode IA 2023" title="Activer le mode IA 2023" aria-pressed="false">
-          <span aria-hidden="true">✦</span><span>IA 2023</span>
+        <button class="tuff-toggle" id="tuff-mode-toggle" type="button" aria-label="Activer le mode Tuff" title="Activer le mode Tuff" aria-pressed="false">
+          <span aria-hidden="true">✦</span><span>Tuff</span>
         </button>
       </nav>
     </header>
@@ -1184,7 +1225,7 @@
       <section class="shell hero" id="accueil">
         <div class="reveal">
           <div class="eyebrow">Développement · projets perso</div>
-          <h1>Salut,<br>moi c’est <span>InGab.</span></h1>
+          <h1>Salut,<br>moi c’est <span>Tuff.</span></h1>
           <p class="hero-copy">
             Je bidouille des projets, je teste du code et je mets en ligne ce
             que j’ai envie de partager.
@@ -1205,7 +1246,7 @@
           </div>
         </div>
 
-        <div class="visual" aria-label="Carte de profil InGab">
+        <div class="visual" aria-label="Carte de profil Tuff">
           <span class="sparkle" aria-hidden="true">✳</span>
           <div class="orbit" aria-hidden="true"></div>
           <article class="profile-card">
@@ -1217,13 +1258,13 @@
               <img
                 class="avatar"
                 src="https://avatars.githubusercontent.com/u/136855257?v=4"
-                alt="Avatar GitHub d’InGab"
+                alt="Avatar GitHub de Tuff"
                 width="76"
                 height="76"
               >
               <span class="avatar-status" aria-hidden="true"></span>
             </span>
-            <h2>InGab</h2>
+            <h2>Tuff</h2>
             <p class="profile-handle">@InGabIGB</p>
             <div class="card-divider"></div>
             <div class="card-bottom">
@@ -1332,7 +1373,7 @@
     </main>
 
     <footer class="shell footer">
-      <p>© <span id="year">2026</span> InGab</p>
+      <p>© <span id="year">2026</span> Tuff</p>
       <p>Projets perso · @InGabIGB</p>
       <a href="#accueil">Retour en haut ↑</a>
     </footer>
@@ -1341,7 +1382,7 @@
 
       const themeRoot = document.documentElement;
       const themeToggle = document.getElementById("theme-toggle");
-      const aiModeToggle = document.getElementById("ai-mode-toggle");
+      const tuffModeToggle = document.getElementById("tuff-mode-toggle");
       const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
       const themeColor = document.querySelector('meta[name="theme-color"]');
       const getTheme = () => themeRoot.dataset.theme || (systemTheme.matches ? "dark" : "light");
@@ -1353,28 +1394,28 @@
         themeToggle.setAttribute("aria-label", label);
         themeToggle.setAttribute("title", label);
         themeToggle.setAttribute("aria-pressed", String(currentTheme === "dark"));
-        themeColor.content = currentTheme === "dark" ? "#0e1016" : currentTheme === "ai" ? "#fff3fa" : "#f5f4ef";
+        themeColor.content = currentTheme === "dark" ? "#0e1016" : currentTheme === "tuff" ? "#ff0000" : "#f5f4ef";
       };
-      const updateAiModeToggle = () => {
-        const enabled = getTheme() === "ai";
-        const label = `${enabled ? "Désactiver" : "Activer"} le mode IA 2023`;
-        aiModeToggle.setAttribute("aria-pressed", String(enabled));
-        aiModeToggle.setAttribute("aria-label", label);
-        aiModeToggle.setAttribute("title", label);
+      const updateTuffModeToggle = () => {
+        const enabled = getTheme() === "tuff";
+        const label = `${enabled ? "Désactiver" : "Activer"} le mode Tuff`;
+        tuffModeToggle.setAttribute("aria-pressed", String(enabled));
+        tuffModeToggle.setAttribute("aria-label", label);
+        tuffModeToggle.setAttribute("title", label);
       };
 
       themeToggle.addEventListener("click", () => {
         const nextTheme = getTheme() === "dark" ? "light" : "dark";
         themeRoot.dataset.theme = nextTheme;
         localStorage.setItem("ingab-theme", nextTheme);
-        localStorage.removeItem("ingab-theme-before-ai");
+        localStorage.removeItem("ingab-theme-before-tuff");
         updateThemeToggle();
-        updateAiModeToggle();
+        updateTuffModeToggle();
       });
 
-      aiModeToggle.addEventListener("click", () => {
-        if (getTheme() === "ai") {
-          const previousTheme = localStorage.getItem("ingab-theme-before-ai");
+      tuffModeToggle.addEventListener("click", () => {
+        if (getTheme() === "tuff") {
+          const previousTheme = localStorage.getItem("ingab-theme-before-tuff");
           if (previousTheme === "light" || previousTheme === "dark") {
             themeRoot.dataset.theme = previousTheme;
             localStorage.setItem("ingab-theme", previousTheme);
@@ -1382,24 +1423,24 @@
             delete themeRoot.dataset.theme;
             localStorage.removeItem("ingab-theme");
           }
-          localStorage.removeItem("ingab-theme-before-ai");
+          localStorage.removeItem("ingab-theme-before-tuff");
         } else {
-          localStorage.setItem("ingab-theme-before-ai", themeRoot.dataset.theme || "system");
-          themeRoot.dataset.theme = "ai";
-          localStorage.setItem("ingab-theme", "ai");
+          localStorage.setItem("ingab-theme-before-tuff", themeRoot.dataset.theme || "system");
+          themeRoot.dataset.theme = "tuff";
+          localStorage.setItem("ingab-theme", "tuff");
         }
         updateThemeToggle();
-        updateAiModeToggle();
+        updateTuffModeToggle();
       });
 
       systemTheme.addEventListener("change", () => {
         if (!localStorage.getItem("ingab-theme")) {
           updateThemeToggle();
-          updateAiModeToggle();
+          updateTuffModeToggle();
         }
       });
       updateThemeToggle();
-      updateAiModeToggle();
+      updateTuffModeToggle();
     </script>
   </body>
 </html>

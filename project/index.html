@@ -4,18 +4,27 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f4ef">
-    <meta name="description" content="Les projets et dépôts publics d’InGab.">
-    <title>Projets — InGab</title>
+    <meta name="description" content="Les projets et dépôts publics de Tuff.">
+    <title>Projets — Tuff</title>
     <script>
-      const savedTheme = localStorage.getItem("ingab-theme");
-      if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "ai") {
+      const storedTheme = localStorage.getItem("ingab-theme");
+      const savedTheme = storedTheme === "ai" ? "tuff" : storedTheme;
+      if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "tuff") {
         document.documentElement.dataset.theme = savedTheme;
       }
-      const initialTheme = savedTheme === "light" || savedTheme === "dark" || savedTheme === "ai"
+      if (savedTheme !== storedTheme && savedTheme === "tuff") {
+        localStorage.setItem("ingab-theme", savedTheme);
+        const oldPreviousTheme = localStorage.getItem("ingab-theme-before-ai");
+        if (oldPreviousTheme && !localStorage.getItem("ingab-theme-before-tuff")) {
+          localStorage.setItem("ingab-theme-before-tuff", oldPreviousTheme);
+        }
+        localStorage.removeItem("ingab-theme-before-ai");
+      }
+      const initialTheme = savedTheme === "light" || savedTheme === "dark" || savedTheme === "tuff"
         ? savedTheme
         : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.querySelector('meta[name="theme-color"]').content =
-        initialTheme === "dark" ? "#0e1016" : initialTheme === "ai" ? "#fff3fa" : "#f5f4ef";
+        initialTheme === "dark" ? "#0e1016" : initialTheme === "tuff" ? "#ff0000" : "#f5f4ef";
     </script>
     <style>
       :root {
@@ -49,18 +58,18 @@
         --featured-copy: #ded7f4;
       }
 
-      :root[data-theme="ai"] {
+      :root[data-theme="tuff"] {
         color-scheme: light;
-        --paper: #fff3fa;
-        --ink: #26133f;
-        --muted: #725d87;
-        --line: #ead6f5;
-        --green: #ff4db8;
-        --deep-green: #6c3df4;
-        --surface: #fffcff;
-        --tiny: #8e6ab1;
-        --featured-muted: #fff0fb;
-        --featured-copy: #fff0fb;
+        --paper: #00ff00;
+        --ink: #ff0000;
+        --muted: #ff0000;
+        --line: #ff0000;
+        --green: #00ff00;
+        --deep-green: #ff0000;
+        --surface: #00ff00;
+        --tiny: #00ff00;
+        --featured-muted: #00ff00;
+        --featured-copy: #ff0000;
       }
 
       @media (prefers-color-scheme: dark) {
@@ -206,7 +215,7 @@
         display: none;
       }
 
-      .ai-toggle {
+      .tuff-toggle {
         display: inline-flex;
         height: 40px;
         align-items: center;
@@ -223,46 +232,50 @@
         transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
       }
 
-      .ai-toggle:hover {
+      .tuff-toggle:hover {
         transform: translateY(-2px);
         border-color: var(--deep-green);
         color: var(--deep-green);
       }
 
-      .ai-toggle:focus-visible {
+      .tuff-toggle:focus-visible {
         outline: 2px solid var(--deep-green);
         outline-offset: 3px;
       }
 
-      .ai-toggle[aria-pressed="true"] {
+      .tuff-toggle[aria-pressed="true"] {
         border-color: transparent;
-        background: linear-gradient(110deg, #ff4db8, #7548ff 55%, #00cde8);
-        box-shadow: 0 6px 20px rgba(149, 65, 244, 0.3);
-        color: white;
-        animation: ai-pulse 2.4s ease-in-out infinite;
+        background: repeating-linear-gradient(45deg, #ff0000 0 8px, #00ff00 8px 16px);
+        box-shadow: 0 0 12px #ff0000, 0 0 24px #00ff00;
+        color: #ff0000;
+        animation: tuff-pulse 2.4s ease-in-out infinite;
       }
 
-      [data-theme="ai"] body {
-        background-image: linear-gradient(120deg, #fff2f8, #eee9ff, #e6fbff, #fff0dd);
-        background-size: 300% 300%;
-        animation: ai-gradient 18s ease infinite;
+      [data-theme="tuff"] body {
+        background-image: repeating-linear-gradient(45deg, #ff0000 0 42px, #00ff00 42px 84px);
+        background-size: 180% 180%;
+        animation: tuff-background 3.2s linear infinite;
       }
 
-      [data-theme="ai"] .project-card {
-        border-color: #dfc3ff;
-        box-shadow: 0 12px 36px rgba(153, 85, 227, 0.12);
+      [data-theme="tuff"] body :is(h1, h2, h3, p, a, button, span, strong, .kicker, .project-index) {
+        color: #ff0000;
+        text-shadow: 2px 2px #00ff00, -2px -2px #0000ff;
+        animation: tuff-colors 3s ease-in-out infinite alternate;
       }
 
-      [data-theme="ai"] .project-card.featured {
-        background: linear-gradient(135deg, #6c3df4, #ff4db8, #00cde8);
-        background-size: 250% 250%;
-        animation: reveal 700ms both, ai-gradient 13s ease infinite;
+      [data-theme="tuff"] :is(.topbar, .intro, .project-list, .project-card, .footer) {
+        animation: tuff-wobble 3.4s ease-in-out infinite;
       }
 
-      [data-theme="ai"] .project-card:not(.featured) {
-        background-image: linear-gradient(135deg, #fffaff, #f3edff, #e8fbff);
-        background-size: 250% 250%;
-        animation: reveal 700ms both, ai-gradient 18s ease infinite;
+      [data-theme="tuff"] .project-card {
+        border: 3px dashed #ff0000;
+        background-image: repeating-linear-gradient(135deg, #00ff00 0 18px, #ff0000 18px 36px);
+        background-size: 180% 180%;
+        box-shadow: 0 0 14px #ff0000, 0 0 28px #00ff00;
+      }
+
+      [data-theme="tuff"] .project-card.featured {
+        animation: tuff-wobble 2.7s ease-in-out infinite;
       }
 
       .intro {
@@ -410,25 +423,55 @@
         }
       }
 
-      @keyframes ai-gradient {
+      @keyframes tuff-background {
         0%,
         100% {
-          background-position: 0% 50%;
+          background-position: 0% 0%;
         }
 
         50% {
-          background-position: 100% 50%;
+          background-position: 100% 100%;
         }
       }
 
-      @keyframes ai-pulse {
+      @keyframes tuff-colors {
+        0%,
+        25% {
+          color: #ff0000;
+          text-shadow: 2px 2px #00ff00, -2px -2px #0000ff;
+        }
+
+        50%,
+        75% {
+          color: #00ff00;
+          text-shadow: -2px 2px #ff0000, 2px -2px #ff00ff;
+        }
+
+        100% {
+          color: #0000ff;
+          text-shadow: 2px -2px #ffff00, -2px 2px #00ff00;
+        }
+      }
+
+      @keyframes tuff-wobble {
         0%,
         100% {
-          box-shadow: 0 6px 20px rgba(149, 65, 244, 0.25);
+          transform: rotate(-1deg) translateY(0);
         }
 
         50% {
-          box-shadow: 0 8px 26px rgba(255, 77, 184, 0.42);
+          transform: rotate(1deg) translateY(-3px);
+        }
+      }
+
+      @keyframes tuff-pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 12px #ff0000, 0 0 24px #00ff00;
+        }
+
+        50% {
+          box-shadow: 0 0 20px #00ff00, 0 0 36px #ff0000;
         }
       }
 
@@ -445,7 +488,7 @@
           gap: 15px;
         }
 
-        .ai-toggle {
+        .tuff-toggle {
           gap: 4px;
           padding-inline: 8px;
           font-size: 9px;
@@ -492,7 +535,7 @@
           gap: 7px;
         }
 
-        .ai-toggle {
+        .tuff-toggle {
           gap: 4px;
           padding-inline: 8px;
           font-size: 9px;
@@ -513,9 +556,9 @@
   </head>
   <body>
     <header class="shell topbar">
-      <a class="wordmark" href="../" aria-label="InGab — accueil">
-        <span class="mark" aria-hidden="true">i.</span>
-        <span>InGab</span>
+      <a class="wordmark" href="../" aria-label="Tuff — accueil">
+        <span class="mark" aria-hidden="true">t.</span>
+        <span>Tuff</span>
       </a>
       <nav class="nav" aria-label="Navigation principale">
         <a href="../">Accueil</a>
@@ -529,15 +572,15 @@
             <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
           </svg>
         </button>
-        <button class="ai-toggle" id="ai-mode-toggle" type="button" aria-label="Activer le mode IA 2023" title="Activer le mode IA 2023" aria-pressed="false">
-          <span aria-hidden="true">✦</span><span>IA 2023</span>
+        <button class="tuff-toggle" id="tuff-mode-toggle" type="button" aria-label="Activer le mode Tuff" title="Activer le mode Tuff" aria-pressed="false">
+          <span aria-hidden="true">✦</span><span>Tuff</span>
         </button>
       </nav>
     </header>
 
     <main class="shell">
       <section class="intro">
-        <p class="kicker">InGab / Projets</p>
+        <p class="kicker">Tuff / Projets</p>
         <h1>Ce que je <em>fais.</em></h1>
         <p class="intro-copy">
           Ici, il y a le site et un lien vers mes dépôts GitHub. Je rajouterai
@@ -573,7 +616,7 @@
     </main>
 
     <footer class="shell footer">
-      <p>© <span id="year">2026</span> InGab</p>
+      <p>© <span id="year">2026</span> Tuff</p>
       <p>Projets perso · @InGabIGB</p>
       <a href="../">Retour à l’accueil ↑</a>
     </footer>
@@ -582,7 +625,7 @@
 
       const themeRoot = document.documentElement;
       const themeToggle = document.getElementById("theme-toggle");
-      const aiModeToggle = document.getElementById("ai-mode-toggle");
+      const tuffModeToggle = document.getElementById("tuff-mode-toggle");
       const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
       const themeColor = document.querySelector('meta[name="theme-color"]');
       const getTheme = () => themeRoot.dataset.theme || (systemTheme.matches ? "dark" : "light");
@@ -594,28 +637,28 @@
         themeToggle.setAttribute("aria-label", label);
         themeToggle.setAttribute("title", label);
         themeToggle.setAttribute("aria-pressed", String(currentTheme === "dark"));
-        themeColor.content = currentTheme === "dark" ? "#0e1016" : currentTheme === "ai" ? "#fff3fa" : "#f5f4ef";
+        themeColor.content = currentTheme === "dark" ? "#0e1016" : currentTheme === "tuff" ? "#ff0000" : "#f5f4ef";
       };
-      const updateAiModeToggle = () => {
-        const enabled = getTheme() === "ai";
-        const label = `${enabled ? "Désactiver" : "Activer"} le mode IA 2023`;
-        aiModeToggle.setAttribute("aria-pressed", String(enabled));
-        aiModeToggle.setAttribute("aria-label", label);
-        aiModeToggle.setAttribute("title", label);
+      const updateTuffModeToggle = () => {
+        const enabled = getTheme() === "tuff";
+        const label = `${enabled ? "Désactiver" : "Activer"} le mode Tuff`;
+        tuffModeToggle.setAttribute("aria-pressed", String(enabled));
+        tuffModeToggle.setAttribute("aria-label", label);
+        tuffModeToggle.setAttribute("title", label);
       };
 
       themeToggle.addEventListener("click", () => {
         const nextTheme = getTheme() === "dark" ? "light" : "dark";
         themeRoot.dataset.theme = nextTheme;
         localStorage.setItem("ingab-theme", nextTheme);
-        localStorage.removeItem("ingab-theme-before-ai");
+        localStorage.removeItem("ingab-theme-before-tuff");
         updateThemeToggle();
-        updateAiModeToggle();
+        updateTuffModeToggle();
       });
 
-      aiModeToggle.addEventListener("click", () => {
-        if (getTheme() === "ai") {
-          const previousTheme = localStorage.getItem("ingab-theme-before-ai");
+      tuffModeToggle.addEventListener("click", () => {
+        if (getTheme() === "tuff") {
+          const previousTheme = localStorage.getItem("ingab-theme-before-tuff");
           if (previousTheme === "light" || previousTheme === "dark") {
             themeRoot.dataset.theme = previousTheme;
             localStorage.setItem("ingab-theme", previousTheme);
@@ -623,24 +666,24 @@
             delete themeRoot.dataset.theme;
             localStorage.removeItem("ingab-theme");
           }
-          localStorage.removeItem("ingab-theme-before-ai");
+          localStorage.removeItem("ingab-theme-before-tuff");
         } else {
-          localStorage.setItem("ingab-theme-before-ai", themeRoot.dataset.theme || "system");
-          themeRoot.dataset.theme = "ai";
-          localStorage.setItem("ingab-theme", "ai");
+          localStorage.setItem("ingab-theme-before-tuff", themeRoot.dataset.theme || "system");
+          themeRoot.dataset.theme = "tuff";
+          localStorage.setItem("ingab-theme", "tuff");
         }
         updateThemeToggle();
-        updateAiModeToggle();
+        updateTuffModeToggle();
       });
 
       systemTheme.addEventListener("change", () => {
         if (!localStorage.getItem("ingab-theme")) {
           updateThemeToggle();
-          updateAiModeToggle();
+          updateTuffModeToggle();
         }
       });
       updateThemeToggle();
-      updateAiModeToggle();
+      updateTuffModeToggle();
     </script>
   </body>
 </html>
