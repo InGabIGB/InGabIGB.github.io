@@ -1,0 +1,1066 @@
+```html
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordwall Answer Extractor — Extracteur de corrigés JSON</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              bg: '#09090b',
+              card: '#121215',
+              control: '#18181c',
+              hover: '#1f1f25',
+            },
+            emeraldAccent: '#10b981',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-base: #09090b;
+      --bg-card: #121215;
+      --bg-control: #18181c;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.22);
+      --spring: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.11), transparent),
+        radial-gradient(ellipse 60% 40% at 85% 10%, rgba(6, 182, 212, 0.06), transparent);
+    }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(24, 24, 28, 0.72) 0%, rgba(18, 18, 21, 0.92) 100%);
+      border: 1px solid var(--border-subtle);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 18px 40px -15px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .control-surface {
+      background-color: var(--bg-control);
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: all 0.25s var(--spring);
+    }
+
+    .control-surface:hover {
+      border-color: var(--border-strong);
+      background-color: #1e1e24;
+    }
+
+    .control-surface:focus-within {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #042f2e;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        0 8px 24px -6px rgba(16, 185, 129, 0.45);
+      transition: transform 0.2s var(--spring), box-shadow 0.25s var(--spring), filter 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        0 12px 28px -6px rgba(16, 185, 129, 0.58);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: #18181c;
+      color: #e4e4e7;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: all 0.22s var(--spring);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #212127;
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes rowReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .row-animate {
+      opacity: 0;
+      animation: rowReveal 0.42s var(--spring) forwards;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .animate-spin-fast {
+      animation: spin 0.75s linear infinite;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+  </style>
+</head>
+<body class="selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Toast notification container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+          <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Wordwall Answer Extractor</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              CDN JSON
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">
+            Extraction directe des modèles de données et réponses ordonnées depuis le CDN Wordwall.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <button id="toggleManualBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          Mode secours (JSON brut)
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Input Card -->
+    <section class="glass-card rounded-2xl p-5 sm:p-6 mb-6">
+      <form id="extractForm" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <label for="urlInput" class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            Lien Wordwall (/embed/, /resource/) ou URL CDN directe
+          </label>
+          <button id="loadExampleBtn" type="button" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1.5 transition-colors self-start sm:self-auto cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            Charger l'exemple
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="control-surface rounded-xl flex items-center flex-1 px-3.5 py-2.5 gap-2.5">
+            <svg class="w-4 h-4 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <input
+              id="urlInput"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="https://wordwall.net/es/embed/4e3ac068235f4e4cae55793d84aa6633..."
+              class="bg-transparent border-none outline-none text-sm text-zinc-100 placeholder-zinc-600 w-full font-mono"
+            />
+            <button id="clearInputBtn" type="button" title="Effacer" class="hidden text-zinc-500 hover:text-zinc-300 p-1 rounded-lg transition-colors cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <button id="extractBtn" type="submit" class="btn-primary px-6 py-3 rounded-xl text-sm inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+            <svg id="extractIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <svg id="extractSpinner" class="w-4 h-4 animate-spin-fast hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+            </svg>
+            <span id="extractBtnText">Extraire</span>
+          </button>
+        </div>
+
+        <!-- Status / Progress Bar -->
+        <div id="statusBanner" class="hidden rounded-xl px-4 py-3 text-xs flex items-center gap-3 border"></div>
+      </form>
+
+      <!-- Collapsible Raw JSON Fallback Drawer -->
+      <div id="manualDrawer" class="hidden mt-5 pt-5 border-t border-white/[0.08]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h2 class="text-sm font-semibold text-zinc-200">Mode secours — Coller le JSON brut</h2>
+            <p class="text-xs text-zinc-400">
+              Si les proxys CORS sont saturés ou hors-ligne, colle directement le contenu du fichier <code class="text-emerald-400 font-mono">.json</code> ci-dessous.
+            </p>
+          </div>
+          <button id="parseManualBtn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Analyser ce JSON
+          </button>
+        </div>
+        <textarea
+          id="rawJsonInput"
+          rows="4"
+          spellcheck="false"
+          placeholder='{"version":1,"templateId":46,"type":7,"content":{"pairs":[...]}}'
+          class="control-surface w-full rounded-xl p-3.5 text-xs font-mono text-zinc-200 placeholder-zinc-600 outline-none resize-y"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- Results Section (Hidden until extracted) -->
+    <main id="resultsSection" class="hidden space-y-6">
+      <!-- CDN JSON URL Card -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-2 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Source JSON CDN</span>
+              <span id="badgeActivityId" class="hidden px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-zinc-800/90 text-zinc-300 border border-white/[0.08] tabular-nums">
+                Activity ID: —
+              </span>
+              <span id="badgeTemplateId" class="hidden px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-zinc-800/90 text-zinc-300 border border-white/[0.08] tabular-nums">
+                Template: —
+              </span>
+              <span id="badgeCount" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 tabular-nums">
+                0 entrées
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2 bg-[#0d0d10] border border-white/[0.07] rounded-xl px-3.5 py-2.5">
+              <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+              <a
+                id="cdnUrlLink"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-mono text-xs sm:text-sm text-emerald-400 hover:text-emerald-300 truncate transition-colors"
+              >
+                —
+              </a>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button id="copyCdnUrlBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-xl text-xs font-medium inline-flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Copier le lien JSON
+            </button>
+
+            <button id="downloadJsonBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-xl text-xs font-medium inline-flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Télécharger .json
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ordered Answers Table Card -->
+      <section class="glass-card rounded-2xl overflow-hidden">
+        <!-- Table Toolbar -->
+        <div class="p-5 sm:p-6 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-white">Réponses dans l'ordre du modèle</h2>
+            <p id="tableSubtitle" class="text-xs text-zinc-400 mt-0.5">
+              Indexation exacte telle que définie dans le tableau JSON source.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <!-- Live Filter Input -->
+            <div class="control-surface rounded-xl px-3 py-2 flex items-center gap-2 min-w-[220px]">
+              <svg class="w-4 h-4 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+              </svg>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Filtrer une ligne..."
+                class="bg-transparent border-none outline-none text-xs text-zinc-100 placeholder-zinc-500 w-full"
+              />
+            </div>
+
+            <button id="copyAllBtn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+              <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+              </svg>
+              Copier tout le tableau
+            </button>
+          </div>
+        </div>
+
+        <!-- Responsive Table Container -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/[0.08] bg-[#0e0e11] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <th class="py-3.5 pl-5 pr-3 w-16">#</th>
+                <th class="py-3.5 px-4">Question / Terme (Primary)</th>
+                <th class="py-3.5 px-4">Réponse / Correspondance (Secondary)</th>
+                <th class="py-3.5 pl-3 pr-5 w-14 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="answersTableBody" class="divide-y divide-white/[0.06] text-sm">
+              <!-- Rows injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty filter state -->
+        <div id="emptyFilterState" class="hidden py-12 px-4 text-center">
+          <p class="text-sm text-zinc-400">Aucune ligne ne correspond à votre recherche.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+      <p>100% statique — Conçu pour GitHub Pages. Aucune donnée envoyée vers un serveur tiers autre que les relais CORS publics.</p>
+      <p class="font-mono text-[11px] text-zinc-600">user.cdn.wordwall.net/content-models</p>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      // --- Constants & State ---
+      const EXAMPLE_URL = 'https://wordwall.net/es/embed/4e3ac068235f4e4cae55793d84aa6633?themeId=3&templateId=46&fontStackId=0';
+
+      const CORS_PROXIES = [
+        {
+          name: 'AllOrigins',
+          buildUrl: (target) => `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
+        },
+        {
+          name: 'CodeTabs',
+          buildUrl: (target) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}`,
+        },
+        {
+          name: 'CorsProxy.io',
+          buildUrl: (target) => `https://corsproxy.io/?${encodeURIComponent(target)}`,
+        },
+      ];
+
+      let currentState = {
+        cdnUrl: '',
+        activityId: null,
+        guid: null,
+        rawJson: null,
+        rows: [], // { index, primary, secondary }
+      };
+
+      // --- DOM Elements ---
+      const extractForm = document.getElementById('extractForm');
+      const urlInput = document.getElementById('urlInput');
+      const clearInputBtn = document.getElementById('clearInputBtn');
+      const loadExampleBtn = document.getElementById('loadExampleBtn');
+      const extractBtn = document.getElementById('extractBtn');
+      const extractIcon = document.getElementById('extractIcon');
+      const extractSpinner = document.getElementById('extractSpinner');
+      const extractBtnText = document.getElementById('extractBtnText');
+      const statusBanner = document.getElementById('statusBanner');
+
+      const toggleManualBtn = document.getElementById('toggleManualBtn');
+      const manualDrawer = document.getElementById('manualDrawer');
+      const rawJsonInput = document.getElementById('rawJsonInput');
+      const parseManualBtn = document.getElementById('parseManualBtn');
+
+      const resultsSection = document.getElementById('resultsSection');
+      const badgeActivityId = document.getElementById('badgeActivityId');
+      const badgeTemplateId = document.getElementById('badgeTemplateId');
+      const badgeCount = document.getElementById('badgeCount');
+      const cdnUrlLink = document.getElementById('cdnUrlLink');
+      const copyCdnUrlBtn = document.getElementById('copyCdnUrlBtn');
+      const downloadJsonBtn = document.getElementById('downloadJsonBtn');
+
+      const searchInput = document.getElementById('searchInput');
+      const copyAllBtn = document.getElementById('copyAllBtn');
+      const answersTableBody = document.getElementById('answersTableBody');
+      const emptyFilterState = document.getElementById('emptyFilterState');
+      const tableSubtitle = document.getElementById('tableSubtitle');
+      const toastContainer = document.getElementById('toastContainer');
+
+      // --- Utility Helpers ---
+      function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        const isError = type === 'error';
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-medium border shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0 ${
+          isError
+            ? 'bg-red-950/90 border-red-500/30 text-red-200'
+            : 'bg-[#141418]/95 border-emerald-500/30 text-zinc-100'
+        }`;
+
+        toast.innerHTML = isError
+          ? `<svg class="w-4 h-4 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>${escapeHtml(message)}</span>`
+          : `<svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>${escapeHtml(message)}</span>`;
+
+        toastContainer.appendChild(toast);
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 2800);
+      }
+
+      async function copyTextToClipboard(text, successMsg = 'Copié dans le presse-papiers') {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast(successMsg, 'success');
+        } catch (err) {
+          // Fallback execCommand
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(successMsg, 'success');
+          } catch (e) {
+            showToast('Impossible de copier automatiquement.', 'error');
+          }
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      /**
+       * Strips Wordwall XML/HTML markup tags (<n>, <b>, <i>, <br>, etc.) safely
+       * while preserving readable spacing and HTML entity decoding.
+       */
+      function cleanWordwallText(raw) {
+        if (raw === null || raw === undefined) return '';
+        let str = String(raw);
+        // Replace <br> variants with spaces or slashes
+        str = str.replace(/<br\s*\/?>/gi, ' ');
+        // Strip tags like <n>, </n>, <b>, </b>, <i>, </i>, <u>, <span>, etc.
+        str = str.replace(/<\/?[a-zA-Z0-9-]+(?:\s[^>]*)?>/g, '');
+        // Decode standard HTML entities via DOMParser
+        const doc = new DOMParser().parseFromString(str, 'text/html');
+        const decoded = doc.documentElement.textContent || '';
+        return decoded.replace(/\s+/g, ' ').trim();
+      }
+
+      function setLoading(isLoading, statusMessage = '') {
+        extractBtn.disabled = isLoading;
+        if (isLoading) {
+          extractIcon.classList.add('hidden');
+          extractSpinner.classList.remove('hidden');
+          extractBtnText.textContent = 'Extraction...';
+        } else {
+          extractIcon.classList.remove('hidden');
+          extractSpinner.classList.add('hidden');
+          extractBtnText.textContent = 'Extraire';
+        }
+
+        if (statusMessage) {
+          setStatus(statusMessage, 'loading');
+        }
+      }
+
+      function setStatus(message, type = 'info') {
+        statusBanner.classList.remove(
+          'hidden',
+          'bg-red-950/50',
+          'border-red-500/30',
+          'text-red-200',
+          'bg-emerald-950/40',
+          'border-emerald-500/25',
+          'text-emerald-200',
+          'bg-zinc-900/80',
+          'border-white/10',
+          'text-zinc-300'
+        );
+
+        let iconSvg = '';
+        if (type === 'error') {
+          statusBanner.classList.add('bg-red-950/50', 'border-red-500/30', 'text-red-200');
+          iconSvg = `<svg class="w-4 h-4 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+        } else if (type === 'success') {
+          statusBanner.classList.add('bg-emerald-950/40', 'border-emerald-500/25', 'text-emerald-200');
+          iconSvg = `<svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        } else {
+          statusBanner.classList.add('bg-zinc-900/80', 'border-white/10', 'text-zinc-300');
+          iconSvg = `<svg class="w-4 h-4 text-emerald-400 animate-spin-fast shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>`;
+        }
+
+        statusBanner.innerHTML = `${iconSvg}<span>${escapeHtml(message)}</span>`;
+      }
+
+      function clearStatus() {
+        statusBanner.classList.add('hidden');
+      }
+
+      // --- Network & CORS Proxy Chain ---
+      async function fetchWithTimeout(url, timeoutMs = 11000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const response = await fetch(url, {
+            signal: controller.signal,
+            headers: { Accept: 'application/json, text/html, */*' },
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return await response.text();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchViaProxyChain(targetUrl, allowDirectFirst = false, onProgress = null) {
+        const errors = [];
+
+        if (allowDirectFirst) {
+          try {
+            if (onProgress) onProgress('Requête directe vers le CDN Wordwall...');
+            return await fetchWithTimeout(targetUrl, 8000);
+          } catch (err) {
+            errors.push(`Direct: ${err.message}`);
+          }
+        }
+
+        for (const proxy of CORS_PROXIES) {
+          try {
+            if (onProgress) onProgress(`Passage par le relais ${proxy.name}...`);
+            const proxiedUrl = proxy.buildUrl(targetUrl);
+            const text = await fetchWithTimeout(proxiedUrl, 12000);
+            if (text && text.trim().length > 20) {
+              return text;
+            }
+            throw new Error('Réponse vide');
+          } catch (err) {
+            errors.push(`${proxy.name}: ${err.message}`);
+          }
+        }
+
+        throw new Error(`Échec de récupération (${errors.join(' | ')})`);
+      }
+
+      // --- Core Extraction Logic ---
+      function extractActivityIdFromHtml(html) {
+        const patterns = [
+          /["']?activityId["']?\s*[:=]\s*["']?(\d+)/i,
+          /content-models\/(\d+)\//i,
+          /data-activity-id=["'](\d+)["']/i,
+          /"id"\s*:\s*(\d{5,})\s*,\s*"guid"/i,
+        ];
+        for (const regex of patterns) {
+          const match = html.match(regex);
+          if (match && match[1]) {
+            return match[1];
+          }
+        }
+        return null;
+      }
+
+      /**
+       * Normalizes any Wordwall JSON content structure into ordered rows:
+       * [{ index: 1, primary: "...", secondary: "..." }, ...]
+       */
+      function parseWordwallJsonModel(jsonObj) {
+        const content = jsonObj?.content || jsonObj;
+        const rows = [];
+        let modeDescription = 'Paires ordonnées (content.pairs)';
+
+        // 1. Standard Matching / Pairs (Template 46, etc.)
+        if (Array.isArray(content?.pairs) && content.pairs.length > 0) {
+          content.pairs.forEach((pair, idx) => {
+            const pText = cleanWordwallText(pair?.primary?.text ?? pair?.primary ?? '');
+            const sText = cleanWordwallText(pair?.secondary?.text ?? pair?.secondary ?? '');
+            rows.push({
+              index: idx + 1,
+              primary: pText || (pair?.primary?.image ? '[Image]' : '—'),
+              secondary: sText || (pair?.secondary?.image ? '[Image]' : '—'),
+            });
+          });
+          modeDescription = `${rows.length} paires extraites dans l'ordre exact du JSON`;
+          return { rows, modeDescription };
+        }
+
+        // 2. Quiz / Multiple choice questions (content.questions)
+        if (Array.isArray(content?.questions) && content.questions.length > 0) {
+          content.questions.forEach((q, idx) => {
+            const qText = cleanWordwallText(q?.question?.text ?? q?.text ?? `Question ${idx + 1}`);
+            let answers = [];
+            if (Array.isArray(q?.answers)) {
+              const correctOnes = q.answers.filter((a) => a?.isCorrect || a?.correct);
+              const sourceList = correctOnes.length > 0 ? correctOnes : q.answers;
+              answers = sourceList.map((a) => cleanWordwallText(a?.text ?? a)).filter(Boolean);
+            }
+            rows.push({
+              index: idx + 1,
+              primary: qText || '—',
+              secondary: answers.length > 0 ? answers.join(' | ') : '—',
+            });
+          });
+          modeDescription = `${rows.length} questions extraites depuis content.questions`;
+          return { rows, modeDescription };
+        }
+
+        // 3. Generic items / definitions (content.items)
+        if (Array.isArray(content?.items) && content.items.length > 0) {
+          content.items.forEach((item, idx) => {
+            const pText = cleanWordwallText(
+              item?.term?.text ?? item?.primary?.text ?? item?.prompt?.text ?? item?.text ?? item?.title ?? ''
+            );
+            const sText = cleanWordwallText(
+              item?.definition?.text ?? item?.secondary?.text ?? item?.answer?.text ?? item?.description ?? ''
+            );
+            rows.push({
+              index: idx + 1,
+              primary: pText || `Élément #${idx + 1}`,
+              secondary: sText || '—',
+            });
+          });
+          modeDescription = `${rows.length} éléments extraits depuis content.items`;
+          return { rows, modeDescription };
+        }
+
+        // 4. Word list / Anagram / Hang-man (content.words)
+        if (Array.isArray(content?.words) && content.words.length > 0) {
+          content.words.forEach((w, idx) => {
+            const word = cleanWordwallText(typeof w === 'string' ? w : w?.word ?? w?.text ?? '');
+            const clue = cleanWordwallText(w?.clue ?? w?.hint ?? w?.definition ?? '');
+            rows.push({
+              index: idx + 1,
+              primary: word || '—',
+              secondary: clue || 'Mot cible',
+            });
+          });
+          modeDescription = `${rows.length} mots extraits depuis content.words`;
+          return { rows, modeDescription };
+        }
+
+        return { rows, modeDescription };
+      }
+
+      async function handleExtraction(rawInput) {
+        const input = rawInput.trim();
+        if (!input) {
+          setStatus('Colle d’abord un lien Wordwall valide.', 'error');
+          return;
+        }
+
+        clearStatus();
+        setLoading(true, 'Analyse de l’URL...');
+
+        try {
+          let cdnUrl = '';
+          let activityId = null;
+          let guid = null;
+
+          // Case A: User pasted direct CDN JSON link
+          const directCdnMatch = input.match(
+            /https?:\/\/user\.cdn\.wordwall\.net\/content-models\/(\d+)\/([a-f0-9]{32})\.json/i
+          );
+
+          if (directCdnMatch) {
+            activityId = directCdnMatch[1];
+            guid = directCdnMatch[2].toLowerCase();
+            cdnUrl = `https://user.cdn.wordwall.net/content-models/${activityId}/${guid}.json`;
+          } else {
+            // Case B: Standard Wordwall URL (/embed/, /resource/, etc.)
+            const guidMatch = input.match(/[a-f0-9]{32}/i);
+            if (!guidMatch) {
+              throw new Error(
+                'Identifiant GUID (32 caractères hexadécimaux) introuvable dans cette URL. Vérifie ton lien Wordwall.'
+              );
+            }
+            guid = guidMatch[0].toLowerCase();
+
+            // Normalize target URL to fetch HTML
+            let targetPageUrl = input;
+            if (!/^https?:\/\//i.test(targetPageUrl)) {
+              targetPageUrl = `https://wordwall.net/resource/${guid}`;
+            }
+
+            setLoading(true, 'Récupération de la page Wordwall pour trouver l’Activity ID...');
+            let html = await fetchViaProxyChain(targetPageUrl, false, (msg) => setLoading(true, msg));
+            activityId = extractActivityIdFromHtml(html);
+
+            // If /embed/ didn't expose activityId cleanly, try /resource/ fallback
+            if (!activityId && targetPageUrl.includes('/embed/')) {
+              const resourceUrl = targetPageUrl.replace('/embed/', '/resource/');
+              setLoading(true, 'Tentative via la page /resource/...');
+              html = await fetchViaProxyChain(resourceUrl, false, (msg) => setLoading(true, msg));
+              activityId = extractActivityIdFromHtml(html);
+            }
+
+            if (!activityId) {
+              throw new Error(
+                'Impossible de détecter l’activityId dans le code source de la page. L’exercice est peut-être privé ou supprimé.'
+              );
+            }
+
+            cdnUrl = `https://user.cdn.wordwall.net/content-models/${activityId}/${guid}.json`;
+          }
+
+          // Fetch JSON from CDN (direct first, then CORS proxy fallback)
+          setLoading(true, 'Téléchargement du fichier JSON depuis user.cdn.wordwall.net...');
+          const jsonText = await fetchViaProxyChain(cdnUrl, true, (msg) => setLoading(true, msg));
+
+          let parsedJson;
+          try {
+            parsedJson = JSON.parse(jsonText);
+          } catch (e) {
+            throw new Error('Le fichier récupéré depuis le CDN n’est pas un JSON valide.');
+          }
+
+          renderExtractedData(parsedJson, cdnUrl, activityId, guid);
+          setStatus('Extraction réussie ! Toutes les réponses sont affichées ci-dessous.', 'success');
+        } catch (err) {
+          console.error(err);
+          setStatus(err.message || 'Erreur inattendue lors de l’extraction.', 'error');
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      function renderExtractedData(jsonObj, cdnUrl = null, activityId = null, guid = null) {
+        const { rows, modeDescription } = parseWordwallJsonModel(jsonObj);
+
+        if (rows.length === 0) {
+          throw new Error(
+            'Le JSON a bien été chargé, mais aucune paire ou question reconnue n’a été trouvée dans ce template.'
+          );
+        }
+
+        currentState = {
+          cdnUrl: cdnUrl || 'JSON importé manuellement (Mode secours)',
+          activityId,
+          guid,
+          rawJson: jsonObj,
+          rows,
+        };
+
+        // Update CDN URL Card
+        if (cdnUrl) {
+          cdnUrlLink.textContent = cdnUrl;
+          cdnUrlLink.href = cdnUrl;
+          cdnUrlLink.classList.remove('pointer-events-none', 'text-zinc-400');
+          cdnUrlLink.classList.add('text-emerald-400');
+          copyCdnUrlBtn.disabled = false;
+        } else {
+          cdnUrlLink.textContent = 'Source locale — Mode secours (JSON collé manuellement)';
+          cdnUrlLink.href = '#';
+          cdnUrlLink.classList.add('pointer-events-none', 'text-zinc-400');
+          cdnUrlLink.classList.remove('text-emerald-400');
+          copyCdnUrlBtn.disabled = true;
+        }
+
+        // Metadata badges
+        if (activityId) {
+          badgeActivityId.textContent = `Activity ID: ${activityId}`;
+          badgeActivityId.classList.remove('hidden');
+        } else {
+          badgeActivityId.classList.add('hidden');
+        }
+
+        if (jsonObj?.templateId !== undefined && jsonObj?.templateId !== null) {
+          badgeTemplateId.textContent = `Template #${jsonObj.templateId}`;
+          badgeTemplateId.classList.remove('hidden');
+        } else {
+          badgeTemplateId.classList.add('hidden');
+        }
+
+        badgeCount.textContent = `${rows.length} ${rows.length > 1 ? 'entrées' : 'entrée'}`;
+        tableSubtitle.textContent = modeDescription;
+
+        // Reset filter & render rows
+        searchInput.value = '';
+        renderTableRows(rows);
+
+        resultsSection.classList.remove('hidden');
+        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function renderTableRows(rowsToRender) {
+        answersTableBody.innerHTML = '';
+
+        if (rowsToRender.length === 0) {
+          emptyFilterState.classList.remove('hidden');
+          return;
+        }
+        emptyFilterState.classList.add('hidden');
+
+        const fragment = document.createDocumentFragment();
+
+        rowsToRender.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          tr.className = 'row-animate hover:bg-white/[0.03] transition-colors group';
+          tr.style.animationDelay = `${Math.min(idx * 25, 450)}ms`;
+
+          const pairCopyPayload = `${row.primary} → ${row.secondary}`;
+
+          tr.innerHTML = `
+            <td class="py-3.5 pl-5 pr-3 font-mono text-xs text-zinc-500 tabular-nums select-none">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-zinc-900 border border-white/[0.06] text-zinc-400">
+                ${row.index}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 font-medium text-zinc-100 break-words">
+              ${escapeHtml(row.primary)}
+            </td>
+            <td class="py-3.5 px-4 font-medium text-emerald-400 break-words">
+              ${escapeHtml(row.secondary)}
+            </td>
+            <td class="py-3.5 pl-3 pr-5 text-right">
+              <button
+                type="button"
+                title="Copier cette ligne"
+                data-copy="${escapeHtml(pairCopyPayload)}"
+                class="copy-row-btn inline-flex items-center justify-center p-2 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.06] transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+            </td>
+          `;
+
+          fragment.appendChild(tr);
+        });
+
+        answersTableBody.appendChild(fragment);
+      }
+
+      // --- Event Listeners ---
+      urlInput.addEventListener('input', () => {
+        if (urlInput.value.trim().length > 0) {
+          clearInputBtn.classList.remove('hidden');
+        } else {
+          clearInputBtn.classList.add('hidden');
+        }
+      });
+
+      clearInputBtn.addEventListener('click', () => {
+        urlInput.value = '';
+        clearInputBtn.classList.add('hidden');
+        urlInput.focus();
+      });
+
+      loadExampleBtn.addEventListener('click', () => {
+        urlInput.value = EXAMPLE_URL;
+        clearInputBtn.classList.remove('hidden');
+        handleExtraction(EXAMPLE_URL);
+      });
+
+      extractForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleExtraction(urlInput.value);
+      });
+
+      toggleManualBtn.addEventListener('click', () => {
+        manualDrawer.classList.toggle('hidden');
+        if (!manualDrawer.classList.contains('hidden')) {
+          rawJsonInput.focus();
+        }
+      });
+
+      parseManualBtn.addEventListener('click', () => {
+        const raw = rawJsonInput.value.trim();
+        if (!raw) {
+          setStatus('Colle d’abord un objet JSON valide dans la zone de texte.', 'error');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          renderExtractedData(parsed, null, null, null);
+          setStatus('JSON brut analysé avec succès !', 'success');
+        } catch (err) {
+          setStatus(`JSON invalide : ${err.message}`, 'error');
+        }
+      });
+
+      copyCdnUrlBtn.addEventListener('click', () => {
+        if (currentState.cdnUrl && currentState.cdnUrl.startsWith('http')) {
+          copyTextToClipboard(currentState.cdnUrl, 'Lien JSON CDN copié !');
+        }
+      });
+
+      downloadJsonBtn.addEventListener('click', () => {
+        if (!currentState.rawJson) return;
+        const blob = new Blob([JSON.stringify(currentState.rawJson, null, 2)], {
+          type: 'application/json',
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const filename = currentState.guid
+          ? `wordwall-${currentState.activityId || 'model'}-${currentState.guid}.json`
+          : 'wordwall-answers.json';
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Téléchargement de ${filename} lancé.`);
+      });
+
+      searchInput.addEventListener('input', () => {
+        const query = searchInput.value.trim().toLowerCase();
+        if (!query) {
+          renderTableRows(currentState.rows);
+          return;
+        }
+        const filtered = currentState.rows.filter(
+          (r) =>
+            r.primary.toLowerCase().includes(query) ||
+            r.secondary.toLowerCase().includes(query) ||
+            String(r.index) === query
+        );
+        renderTableRows(filtered);
+      });
+
+      copyAllBtn.addEventListener('click', () => {
+        if (!currentState.rows.length) return;
+        const formatted = currentState.rows
+          .map((r) => `${r.index}. ${r.primary} — ${r.secondary}`)
+          .join('\n');
+        copyTextToClipboard(formatted, `${currentState.rows.length} réponses copiées !`);
+      });
+
+      answersTableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.copy-row-btn');
+        if (!btn) return;
+        const text = btn.getAttribute('data-copy');
+        if (text) {
+          copyTextToClipboard(text, 'Ligne copiée !');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+```
