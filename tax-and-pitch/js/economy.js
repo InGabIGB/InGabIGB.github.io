@@ -62,6 +62,23 @@ class EconomyEngine {
     };
   }
 
+  buildProductTechnicalSheet(state, product = null) {
+    const prod = product || this.getActiveProduct(state);
+    const f = this.getSelectedFactory(state, prod);
+    const m = this.getSelectedMaterial(state, prod);
+    const q = this.computeTrueQuality(state, prod);
+    const db = prod.isDigital ? "0 dB (produit 100% logiciel)" : `${Math.max(25, Math.round(58 - q * 0.25))} dB en usage standard`;
+    return {
+      usine_origine: f.name,
+      materiaux_composants: m.name,
+      fiabilite_reelle: `${q}%`,
+      niveau_sonore: db,
+      nettoyage_entretien: prod.isDigital ? "Mises à jour automatiques en ligne" : (q >= 70 ? "Surface traitée anti-traces, chiffon humide" : "Entretien manuel régulier requis"),
+      ecologie_certifications: q >= 80 ? "Norme CE, matériaux recyclables à 75%" : "Norme CE standard",
+      garantie_sav: q >= 75 ? "Garantie constructeur 2 ans" : "Garantie légale 1 an"
+    };
+  }
+
   getActiveProduct(state) {
     return state.products.find(p => p.id === state.activeProductId) || state.products[0];
   }

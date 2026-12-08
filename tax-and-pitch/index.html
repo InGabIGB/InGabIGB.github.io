@@ -13,7 +13,7 @@
       <div class="brand-logo">T&amp;P</div>
       <div>
         <h1>Tax &amp; Pitch</h1>
-        <span class="badge-version">V1 • GitHub Pages Ready</span>
+        <span class="badge-version">V2 • Fiche Technique ∞</span>
       </div>
     </div>
 
@@ -309,7 +309,7 @@
       </div>
 
       <div class="call-workspace">
-        <!-- COLONNE GAUCHE : FICHE PRODUIT + QUÊTE BONUS -->
+        <!-- COLONNE GAUCHE : FICHE PRODUIT + ASSISTANT SPECS ILLIMITÉ + QUÊTE -->
         <aside class="call-sidebar-left">
           <div class="card compact-card">
             <div class="card-title-row">
@@ -327,6 +327,30 @@
             </div>
           </div>
 
+          <!-- ASSISTANT FICHE TECHNIQUE (QUESTIONS ILLIMITÉES) -->
+          <div class="card compact-card spec-helper-card">
+            <div class="card-title-row">
+              <h4>Fiche Technique IA</h4>
+              <span class="badge-unlimited">Questions ∞</span>
+            </div>
+            <p class="helper-text">Le client te pose une colle ? Interroge la notice constructeur autant de fois que tu veux.</p>
+            <div class="spec-chips">
+              <button type="button" class="btn-chip spec-quick-btn" data-q="Quel est le niveau sonore exact en décibels (dB) ?">Bruit (dB)</button>
+              <button type="button" class="btn-chip spec-quick-btn" data-q="Comment se nettoie et s'entretient ce produit ?">Nettoyage</button>
+              <button type="button" class="btn-chip spec-quick-btn" data-q="Quelles sont ses certifications écologiques et son impact réel ?">Écologie</button>
+              <button type="button" class="btn-chip spec-quick-btn" data-q="Quelle est son autonomie, sa batterie ou sa consommation ?">Autonomie</button>
+              <button type="button" class="btn-chip spec-quick-btn" data-q="Quelles sont ses dimensions, son poids et ses matériaux ?">Taille / Poids</button>
+              <button type="button" class="btn-chip spec-quick-btn" data-q="Quel est son vrai défaut ou limite technique ?">Point faible</button>
+            </div>
+            <form id="spec-question-form" class="inline-row mt-8">
+              <input type="text" id="spec-question-input" class="input-field input-sm" placeholder="Pose n'importe quelle question..." autocomplete="off" />
+              <button type="submit" id="btn-ask-spec" class="btn btn-primary btn-sm">?</button>
+            </form>
+            <div id="spec-answers-list" class="spec-answers-list">
+              <div class="empty-item">Aucune question posée à la fiche pour l'instant.</div>
+            </div>
+          </div>
+
           <!-- QUÊTE BONUS PENDANT L'APPEL -->
           <div class="card compact-card quest-card">
             <div class="card-title-row">
@@ -335,15 +359,6 @@
             </div>
             <p id="quest-description" class="quest-text">Aucune quête active.</p>
             <div id="quest-status" class="quest-status pending">En cours (si vente conclue)</div>
-          </div>
-
-          <!-- PRÉPARATION V2 MICRO / TTS -->
-          <div class="card compact-card v2-teaser">
-            <div class="card-title-row">
-              <span>Micro &amp; Voix Client</span>
-              <span class="badge-v2">C2 / V2</span>
-            </div>
-            <small>Synthèse vocale par profil et reconnaissance micro prévus dans la C2. Clavier actif.</small>
           </div>
         </aside>
 

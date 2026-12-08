@@ -502,8 +502,13 @@ class TaxAndPitchApp {
       questStatus: "pending"
     };
 
+    // Garantir une fiche technique complète sur le produit
+    this.ensureProductTechnicalSheet(product);
+
     // UI Setup
     document.getElementById("caller-avatar").textContent = profile.avatar;
+    document.getElementById("spec-answers-list").innerHTML =
+      `<div class="empty-item">Pose autant de questions que tu veux à la fiche constructeur ci-dessus.</div>`;
     document.getElementById("caller-badge").textContent = profile.label;
     document.getElementById("call-mode-pill").textContent = isCareer ? "Appel Carrière" : "Casual • 1 Client = 1 Objet";
     document.getElementById("btn-back-to-office").classList.toggle("hidden", !isCareer);
@@ -521,7 +526,7 @@ class TaxAndPitchApp {
 
     try {
       const initRes = await window.multiApi.chatJSON(
-        window.GAME_PROMPTS.initCallClient(product, profile, aiDiff, this.activeCall.quest)
+        window.GAME_PROMPTS.initCallClient(product, profile, aiDiff)
       );
       connecting.remove();
       this.activeCall.clientName = initRes.clientName || "Client";
@@ -538,6 +543,70 @@ class TaxAndPitchApp {
       connecting.textContent = "Allô ? Bonjour, je vous appelle parce que j'ai un souci au quotidien et je cherche une solution fiable...";
       this.activeCall.clientName = "Marc Lefèvre";
       document.getElementById("caller-name").textContent = "Marc Lefèvre";
+    }
+  }
+
+  ensureProductTechnicalSheet(product) {
+    if (!product.technicalSheet || typeof product.technicalSheet !== "object") {
+      product.technicalSheet = {
+        niveau_sonore: "40 dB en fonctionnement standard (28 dB en mode silencieux)",
+        nettoyage_entretien: "Nettoyage simple à l'eau tiède ou chiffon microfibre après usage",
+        ecologie_certifications: "Norme CE, composants recyclables à 70%, faible consommation",
+        alimentation_autonomie: "Batterie rechargeable USB-C (autonomie 8h) ou secteur",
+        dimensions_poids: "Format compact (22 x 15 cm) pour 650 g",
+        garantie_sav: "Garantie constructeur 2 ans"
+      };
+    }
+  }
+
+  async askProductTechnicalQuestion(question) {
+    if (!this.activeCall) return;
+    const list = document.getElementById("spec-answers-list");
+    const empty = list.querySelector(".empty-item");
+    if (empty) empty.remove();
+
+    const item = document.createElement("div");
+    item.className = "spec-answer-item";
+    const qDiv = document.createElement("div");
+    qDiv.className = "spec-q";
+    qDiv.textContent = `Q : ${question}`;
+    const aDiv = document.createElement("div");
+    aDiv.className = "spec-a";
+    aDiv.textContent = "Consultation de la fiche constructeur...";
+    item.appendChild(qDiv);
+    item.appendChild(aDiv);
+    list.prepend(item);
+
+    try {
+      const res = await window.multiApi.chatJSON(
+        window.GAME_PROMPTS.askProductSpec(this.activeCall.product, question),
+        0.4
+      );
+      aDiv.textContent = res.answer || "Donnée confirmée sur la fiche.";
+      if (res.specKey && res.specValue) {
+        this.activeCall.product.technicalSheet[res.specKey] = res.specValue;
+      }
+    } catch {
+      // Fallback intelligent sur la fiche technique locale si pas d'API ou rate limit
+      const sheet = this.activeCall.product.technicalSheet || {};
+      const qLow = question.toLowerCase();
+      let fallback = "";
+      if (qLow.includes("bruit") || qLow.includes("décibel") || qLow.includes("db") || qLow.includes("sonore")) {
+        fallback = sheet.niveau_sonore;
+      } else if (qLow.includes("nettoy") || qLow.includes("entretien") || qLow.includes("lave")) {
+        fallback = sheet.nettoyage_entretien;
+      } else if (qLow.includes("écolo") || qLow.includes("ecolo") || qLow.includes("certif") || qLow.includes("impact")) {
+        fallback = sheet.ecologie_certifications;
+      } else if (qLow.includes("autonom") || qLow.includes("batterie") || qLow.includes("consom")) {
+        fallback = sheet.alimentation_autonomie;
+      } else if (qLow.includes("taille") || qLow.includes("dimension") || qLow.includes("poids")) {
+        fallback = sheet.dimensions_poids;
+      } else if (qLow.includes("défaut") || qLow.includes("defaut") || qLow.includes("faible") || qLow.includes("limite")) {
+        fallback = this.activeCall.product.flaw || "Aucun défaut majeur signalé.";
+      } else {
+        fallback = Object.values(sheet).slice(0, 2).join(" • ");
+      }
+      aDiv.textContent = fallback || "Conforme aux normes standard du constructeur.";
     }
   }
 
@@ -592,6 +661,24 @@ class TaxAndPitchApp {
   }
 
   bindCallEvents() {
+    // Assistant Fiche Technique (Questions illimitées)
+    document.querySelectorAll(".spec-quick-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!this.activeCall) return;
+        this.askProductTechnicalQuestion(btn.dataset.q);
+      });
+    });
+
+    document.getElementById("spec-question-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!this.activeCall) return;
+      const inp = document.getElementById("spec-question-input");
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = "";
+      this.askProductTechnicalQuestion(q);
+    });
+
     // Ajouter une fonction custom en cours d'appel (Mode 1)
     document.getElementById("btn-apply-custom-func").addEventListener("click", () => {
       const inp = document.getElementById("ingame-custom-func");
@@ -840,7 +927,8 @@ class TaxAndPitchApp {
             `Matériaux : ${window.economyEngine.getSelectedMaterial(this.careerState, prod).name}`,
             `Fiabilité réelle : ${q}%`
           ],
-          flaw: q < 50 ? "Matériaux fragiles susceptibles de casser après quelques jours" : "Aucun défaut majeur"
+          flaw: q < 50 ? "Matériaux fragiles susceptibles de casser après quelques jours" : "Aucun défaut majeur",
+          technicalSheet: window.economyEngine.buildProductTechnicalSheet(this.careerState, prod)
         },
         aiDiff: this.careerState.aiDifficulty
       });

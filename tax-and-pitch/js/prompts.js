@@ -1,4 +1,4 @@
-// Prompts système stricts pour le générateur d'objets, le client en appel (mémoire + anti-triche quête) et le Mentor Carrière
+// Prompts système stricts pour le générateur d'objets, l'assistant fiche technique illimité, le client en appel et le Mentor Carrière
 
 window.GAME_PROMPTS = {
   generateCasualProduct(isWtf, customName = "", customFunc = "") {
@@ -13,12 +13,20 @@ Format exact:
   "price": 45,
   "description": "Description courte et claire en 2 phrases.",
   "specs": ["Caractéristique 1", "Caractéristique 2", "Caractéristique 3"],
-  "flaw": "Un petit défaut réaliste de l'objet"
+  "flaw": "Un petit défaut réaliste de l'objet",
+  "technicalSheet": {
+    "niveau_sonore": "Valeur exacte chiffrée en dB + comparaison concrète (ex: 40 dB en mode normal, 26 dB en mode nuit)",
+    "nettoyage_entretien": "Mécanisme précis de nettoyage et fréquence d'entretien",
+    "ecologie_certifications": "Certifications réelles/crédibles, matériaux et impact écologique honnête",
+    "alimentation_autonomie": "Batterie ou secteur, consommation en Watts et autonomie",
+    "dimensions_poids": "Dimensions exactes et poids",
+    "garantie_sav": "Durée de garantie et réparabilité"
+  }
 }`
         },
         {
           role: "user",
-          content: `Génère la fiche technique pour cet objet : "${customName}"${customFunc ? ` avec la fonction spéciale : "${customFunc}"` : ""}. Prix réaliste en euros.`
+          content: `Génère la fiche technique complète pour cet objet : "${customName}"${customFunc ? ` avec la fonction spéciale : "${customFunc}"` : ""}. Prix réaliste en euros et chiffres techniques crédibles.`
         }
       ];
     }
@@ -28,7 +36,7 @@ Format exact:
         role: "system",
         content: `Tu es un générateur de produits pour un jeu de négociation commerciale.
 ${isWtf
-  ? "Génère un objet complètement absurde, WTF et drôle (ex: parapluie en papier buvard, grille-pain Wi-Fi sans résistance, chaussettes rechargeables en USB-C)."
+  ? "Génère un objet complètement absurde, WTF et drôle (ex: parapluie en papier buvard, grille-pain Wi-Fi sans résistance, brouillard à croissants autonomes)."
   : "Génère un objet du quotidien cohérent, réaliste et vendable (ex: parapluie tempête compact, lampe de bureau LED, sac à dos antivol, gourde isotherme, casque audio)."}
 Réponds UNIQUEMENT en JSON valide:
 {
@@ -36,17 +44,25 @@ Réponds UNIQUEMENT en JSON valide:
   "price": 39,
   "description": "Description en 2 phrases.",
   "specs": ["Spec 1", "Spec 2", "Spec 3"],
-  "flaw": "Petit point faible du produit"
+  "flaw": "Petit point faible technique réaliste du produit",
+  "technicalSheet": {
+    "niveau_sonore": "Valeur exacte chiffrée en dB + comparaison concrète (ex: 40 dB en fonctionnement, 25 dB en veille)",
+    "nettoyage_entretien": "Mécanisme précis de nettoyage et entretien",
+    "ecologie_certifications": "Certifications réelles/crédibles, matériaux et bilan carbone honnête",
+    "alimentation_autonomie": "Alimentation, consommation et autonomie",
+    "dimensions_poids": "Dimensions exactes et poids",
+    "garantie_sav": "Durée de garantie et disponibilité des pièces"
+  }
 }`
       },
       {
         role: "user",
-        content: "Génère un nouveau produit maintenant."
+        content: "Génère un nouveau produit maintenant avec sa fiche technique chiffrée."
       }
     ];
   },
 
-  initCallClient(product, clientProfile, aiDiffLevel, quest) {
+  initCallClient(product, clientProfile, aiDiffLevel) {
     const diff = window.GAME_CONFIG.AI_DIFFICULTIES[aiDiffLevel] || window.GAME_CONFIG.AI_DIFFICULTIES[2];
     return [
       {
@@ -54,7 +70,10 @@ Réponds UNIQUEMENT en JSON valide:
         content: `Tu joues le rôle d'un client au téléphone dans un jeu de vente.
 Profil client : ${clientProfile.label} (${clientProfile.tone}).
 Difficulté IA : ${diff.name}. ${diff.promptRule}
-Produit vendu par le joueur : "${product.name}" (${product.price} €) — ${product.description}. Specs: ${(product.specs || []).join(", ")}. Défaut caché: ${product.flaw || "aucun"}.
+Produit vendu par le joueur : "${product.name}" (${product.price} €) — ${product.description}.
+Specs affichées : ${(product.specs || []).join(", ")}.
+Fiche technique constructeur : ${JSON.stringify(product.technicalSheet || {})}.
+Défaut caché : ${product.flaw || "aucun"}.
 
 Tu décroches ou appelles le vendeur en exposant un problème concret ou un besoin du quotidien (sans dire immédiatement que tu veux acheter).
 Réponds UNIQUEMENT en JSON valide:
@@ -72,11 +91,43 @@ Réponds UNIQUEMENT en JSON valide:
     ];
   },
 
+  askProductSpec(product, question) {
+    return [
+      {
+        role: "system",
+        content: `Tu es la notice constructeur officielle (Assistant Fiche Technique) du produit "${product.name}" (${product.price} €).
+Description : ${product.description}
+Specs publiques : ${(product.specs || []).join(" | ")}
+Défaut réel : ${product.flaw || "Aucun défaut majeur signalé"}
+Fiche technique déjà enregistrée :
+${JSON.stringify(product.technicalSheet || {}, null, 2)}
+
+Le vendeur te pose une question technique pendant son appel client.
+RÈGLES :
+1. Si la réponse figure déjà dans la fiche technique enregistrée ci-dessus, donne EXACTEMENT les mêmes chiffres et informations (cohérence absolue avec le client).
+2. Si la question porte sur un détail qui n'est pas encore dans la fiche technique, invente une spécification réaliste, chiffrée et cohérente avec le produit.
+3. Sois concis, précis et directement exploitable à l'oral par le vendeur (1 à 2 phrases max).
+
+Réponds UNIQUEMENT en JSON valide :
+{
+  "answer": "Réponse technique précise et chiffrée en français.",
+  "specKey": "cle_technique_en_snake_case",
+  "specValue": "Valeur officielle résumée à mémoriser dans la fiche"
+}`
+      },
+      {
+        role: "user",
+        content: question
+      }
+    ];
+  },
+
   negotiateTurn({ product, clientName, clientProfile, aiDiffLevel, trust, likes, dislikes, quest, questStatus, history, userMessage }) {
     const diff = window.GAME_CONFIG.AI_DIFFICULTIES[aiDiffLevel] || window.GAME_CONFIG.AI_DIFFICULTIES[2];
     const questRule = quest && questStatus === "pending"
       ? `QUÊTE BONUS ACTIVE : Le joueur doit placer naturellement le mot "${quest.word}" dans une phrase cohérente et utile à la vente.
-RÈGLE ANTI-TRICHE STRICTE : Si le joueur écrit juste "${quest.word}" tout seul, ou le glisse dans une phrase absurde hors-sujet juste pour valider la quête, tu DOIS mettre "questState": "failed", lui infliger un malus sévère ("trustDelta": -35) et lui répondre sèchement ("Mais qu'est-ce que tu me racontes ? Tu te moques de moi ?"). Si le mot "${quest.word}" est utilisé intelligemment dans un vrai argument de vente, mets "questState": "completed". Sinon laisse "questState": "pending".`
+INTERDICTION ABSOLUE : Ne prononce JAMAIS le mot "${quest.word}" toi-même et n'y fais aucune allusion tant que le vendeur ne l'a pas utilisé.
+RÈGLE ANTI-TRICHE STRICTE : Si le joueur écrit juste "${quest.word}" tout seul, ou le glisse dans une phrase absurde hors-sujet juste pour valider la quête, mets "questState": "failed", inflige un malus sévère ("trustDelta": -35) et réponds sèchement ("Mais qu'est-ce que tu me racontes ? Tu te moques de moi ?"). Si le mot "${quest.word}" est utilisé intelligemment dans un vrai argument de vente, mets "questState": "completed". Sinon laisse "questState": "pending".`
       : "Aucune quête en cours.";
 
     return [
@@ -85,6 +136,11 @@ RÈGLE ANTI-TRICHE STRICTE : Si le joueur écrit juste "${quest.word}" tout seul
         content: `Tu es ${clientName}, client au téléphone (${clientProfile.label} : ${clientProfile.tone}).
 Difficulté : ${diff.name}. ${diff.promptRule}
 Produit proposé : "${product.name}" à ${product.price} € (${product.description}).
+Specs affichées : ${(product.specs || []).join(" | ")}
+FICHE TECHNIQUE OFFICIELLE CONSTRUCTEUR (ta référence de vérité) :
+${JSON.stringify(product.technicalSheet || {}, null, 2)}
+Défaut réel du produit : ${product.flaw || "aucun"}
+
 Jauge de conviction actuelle du vendeur : ${trust}/100 (seuil d'achat : ${diff.buyThreshold}/100).
 Mémoire de tes préférences déjà révélées :
 - Tu aimes (+) : ${likes.join(" | ") || "rien encore"}
@@ -92,11 +148,13 @@ Mémoire de tes préférences déjà révélées :
 
 ${questRule}
 
-CONSIGNES DE JEU :
-1. Si le vendeur réutilise un élément de ta liste "Tu aimes (+)" ou résout un point de "Tu détestes (-)", récompense-le avec un bon "trustDelta" (+12 à +22).
-2. Si le vendeur ment ou exagère : selon ta difficulté (${diff.name}), soit tu gobes naïvement (Dupe), soit tu doutes et baisses la confiance (-10 à -25). Note si le vendeur a menti dans "lieDetected": true/false (cela impactera l'avis après achat !).
-3. Ajoute éventuellement un nouvel indice court dans "newLike" ou "newDislike" si tu révèles un nouveau goût/blocage pendant ta réponse.
-4. Si la conviction après ton delta atteint >= ${diff.buyThreshold} et que le vendeur a bien répondu, tu peux accepter d'acheter ("decision": "buy"). Si la conviction tombe <= 0, tu raccroches ("decision": "hangup"). Sinon "decision": "continue".
+RÈGLES DE CRÉDIBILITÉ & IMPROVISATION DU VENDEUR (TRÈS IMPORTANT) :
+1. INVENTION CRÉDIBLE HORS-FICHE (BLUFF RAISONNABLE) : Si le vendeur invente un détail plausible qui N'EST PAS écrit dans la fiche technique officielle et ne contredit pas les chiffres existants (ni le bon sens physique), ACCEPTE-LE ("Bon OK, c'est noté, ça me va") avec "lieDetected": false et un bonus modéré ("trustDelta": +4 à +9).
+2. VÉRITÉ CONFORME OU APPROXIMATION HONNÊTE : Si le vendeur donne une info qui correspond à la fiche technique officielle (ou une approximation proche et raisonnable, ex: ~40 dB pour 42 dB), valide ("trustDelta": +8 à +16, "lieDetected": false).
+3. CONTRADICTION FLAGRANTE / ABUS MANIFESTE : Si le vendeur affirme quelque chose qui contredit directement la fiche technique officielle ou abuse grossièrement (exemple : dire "cet objet ne fait aucun bruit, seulement 20 dB" alors que la fiche officielle dit "40 dB" ou "42 dB", ou dire "zéro nettoyage" alors que la fiche indique un entretien) — sauf en difficulté "Ultra Dupe" — recadre-le sèchement en citant la contradiction, mets "lieDetected": true et inflige un malus ("trustDelta": -18 à -32).
+4. Si le vendeur réutilise un élément de "Tu aimes (+)" ou résout un point de "Tu détestes (-)", récompense-le avec un bon "trustDelta" (+10 à +18).
+5. Ajoute éventuellement un nouvel indice court dans "newLike" ou "newDislike" si tu révèles un nouveau goût/blocage pendant ta réponse.
+6. Si la conviction après ton delta atteint >= ${diff.buyThreshold} et que le vendeur a bien répondu, accepte d'acheter ("decision": "buy"). Si la conviction tombe <= 0, raccroche ("decision": "hangup"). Sinon "decision": "continue".
 
 Réponds UNIQUEMENT en JSON valide :
 {
