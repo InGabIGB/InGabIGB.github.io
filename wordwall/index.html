@@ -19,10 +19,10 @@
           },
           colors: {
             obsidian: {
-              bg: '#090a0c',
-              card: '#111417',
-              control: '#181c20',
-              hover: '#1e2329',
+              bg: '#09090b',
+              card: '#121215',
+              control: '#18181c',
+              hover: '#1f1f24',
             },
           },
         },
@@ -31,11 +31,11 @@
   </script>
   <style>
     :root {
-      --bg-base: #090a0c;
-      --bg-card: #111417;
-      --bg-control: #181c20;
+      --bg-base: #09090b;
+      --bg-card: #121215;
+      --bg-control: #18181c;
       --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
+      --border-strong: rgba(255, 255, 255, 0.16);
       --accent: #10b981;
       --spring: cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -52,16 +52,16 @@
       -moz-osx-font-smoothing: grayscale;
       min-height: 100vh;
       background-image:
-        radial-gradient(ellipse 75% 45% at 50% -15%, rgba(16, 185, 129, 0.12), transparent),
+        radial-gradient(ellipse 75% 45% at 50% -15%, rgba(16, 185, 129, 0.13), transparent),
         radial-gradient(ellipse 55% 35% at 85% 5%, rgba(20, 184, 166, 0.06), transparent);
     }
 
     .glass-card {
-      background: linear-gradient(180deg, rgba(24, 28, 32, 0.72) 0%, rgba(17, 20, 23, 0.94) 100%);
+      background: linear-gradient(180deg, rgba(24, 24, 28, 0.72) 0%, rgba(18, 18, 21, 0.96) 100%);
       border: 1px solid var(--border-subtle);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.05),
-        0 18px 40px -15px rgba(0, 0, 0, 0.7);
+        0 18px 40px -15px rgba(0, 0, 0, 0.75);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
@@ -70,12 +70,12 @@
       background-color: var(--bg-control);
       border: 1px solid var(--border-subtle);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      transition: all 0.25s var(--spring);
+      transition: all 0.22s var(--spring);
     }
 
     .control-surface:hover {
       border-color: var(--border-strong);
-      background-color: #1d2227;
+      background-color: #1d1d22;
     }
 
     .control-surface:focus-within {
@@ -122,7 +122,7 @@
     }
 
     .btn-secondary:hover:not(:disabled) {
-      background-color: #21262c;
+      background-color: #212126;
       border-color: rgba(255, 255, 255, 0.16);
       color: #ffffff;
       transform: translateY(-1px);
@@ -135,6 +135,20 @@
     .btn-secondary:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .btn-accent-ghost {
+      background-color: rgba(16, 185, 129, 0.1);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      transition: all 0.22s var(--spring);
+    }
+
+    .btn-accent-ghost:hover {
+      background-color: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      transform: translateY(-1px);
     }
 
     .tabular-nums {
@@ -154,7 +168,7 @@
 
     .row-animate {
       opacity: 0;
-      animation: rowReveal 0.42s var(--spring) forwards;
+      animation: rowReveal 0.38s var(--spring) forwards;
     }
 
     @keyframes spin {
@@ -164,7 +178,7 @@
     }
 
     .animate-spin-fast {
-      animation: spin 0.75s linear infinite;
+      animation: spin 0.7s linear infinite;
     }
 
     ::-webkit-scrollbar {
@@ -172,14 +186,14 @@
       height: 8px;
     }
     ::-webkit-scrollbar-track {
-      background: #090a0c;
+      background: #09090b;
     }
     ::-webkit-scrollbar-thumb {
-      background: #272b30;
+      background: #27272a;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #3a4048;
+      background: #3f3f46;
     }
   </style>
 </head>
@@ -189,16 +203,16 @@
 
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
     <!-- Header -->
-    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
       <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] shrink-0">
           <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="16 18 22 12 16 6"></polyline>
             <polyline points="8 6 2 12 8 18"></polyline>
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-2.5 flex-wrap">
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Wordwall Answer Extractor</h1>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -206,12 +220,20 @@
             </span>
           </div>
           <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">
-            Résolution automatique des liens Wordwall et extraction ordonnée depuis le CDN.
+            Résolution rapide des liens Wordwall et extraction ordonnée depuis le CDN.
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 self-start sm:self-auto">
+      <!-- Top Right Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+        <button id="toggleBridgeBtn" type="button" class="btn-accent-ghost px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          Pont 1-Clic
+        </button>
+
         <button id="toggleManualBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 cursor-pointer">
           <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -224,12 +246,117 @@
       </div>
     </header>
 
+    <!-- Collapsible 1-Click Bridge Drawer (Cloudflare-proof Bookmarklet & Tampermonkey) -->
+    <section id="bridgeDrawer" class="hidden glass-card rounded-2xl p-5 sm:p-6 mb-6 border-emerald-500/25">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-white">Pont 1-Clic — Anti-blocage Cloudflare</h2>
+            <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+              Wordwall protège ses pages HTML avec Cloudflare contre les proxys externes. Ce pont lit l'<code class="text-emerald-400 font-mono">activityId</code> directement depuis ton onglet Wordwall déjà ouvert et renvoie le lien CDN vers <code class="text-zinc-200 font-mono">ingab.me/wordwall/</code> en 0,1s.
+            </p>
+          </div>
+        </div>
+        <button id="closeBridgeBtn" type="button" title="Fermer" class="text-zinc-500 hover:text-zinc-200 p-1.5 rounded-lg transition-colors cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Option 1: Bookmarklet -->
+        <div class="bg-[#0c0c0f] border border-white/[0.08] rounded-xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-semibold text-zinc-100 inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                </svg>
+                Option A — Bookmarklet (Sans extension)
+              </span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">Favori navigateur</span>
+            </div>
+            <p class="text-xs text-zinc-400 leading-relaxed mb-3">
+              Glisse le bouton vert dans ta barre de favoris (ou copie le code) puis clique dessus quand tu es sur n'importe quel exercice Wordwall.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              id="bookmarkletLink"
+              href="#"
+              onclick="event.preventDefault(); document.getElementById('copyBookmarkletBtn').click();"
+              class="btn-primary px-3.5 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-grab"
+              title="Glisse ce bouton vers ta barre de favoris"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              Extraire Wordwall
+            </a>
+
+            <button id="copyBookmarkletBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Copier le bookmarklet
+            </button>
+          </div>
+        </div>
+
+        <!-- Option 2: Tampermonkey Userscript -->
+        <div class="bg-[#0c0c0f] border border-white/[0.08] rounded-xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-semibold text-zinc-100 inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                Option B — Script Tampermonkey (Bouton auto sur Wordwall)
+              </span>
+              <button id="copyUserscriptBtn" type="button" class="text-[11px] font-medium text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 cursor-pointer">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copier
+              </button>
+            </div>
+            <pre id="userscriptCode" class="text-[11px] font-mono text-zinc-300 bg-[#121215] border border-white/[0.06] rounded-lg p-2.5 overflow-x-auto leading-relaxed">// ==UserScript==
+// @name         Wordwall -> ingab.me Bridge
+// @match        *://*.wordwall.net/*
+// ==/UserScript==
+(() => {
+  const g = location.pathname.match(/[a-f0-9]{32}/i)?.[0];
+  const id = document.documentElement.innerHTML.match(/(?:activityId["']?\s*[:=]\s*["']?|content-models\/)(\d+)/i)?.[1];
+  if (!g || !id) return;
+  const b = Object.assign(document.createElement('a'), {
+    href: `https://ingab.me/wordwall/?cdn=${encodeURIComponent(`https://user.cdn.wordwall.net/content-models/${id}/${g}.json`)}`,
+    target: '_blank', textContent: 'Voir Réponses'
+  });
+  Object.assign(b.style, { position:'fixed', bottom:'12px', right:'12px', zIndex:999999, padding:'8px 12px', background:'#10b981', color:'#032219', fontWeight:'700', borderRadius:'8px', fontFamily:'sans-serif', fontSize:'12px', textDecoration:'none' });
+  document.body.appendChild(b);
+})();</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Main Input Card -->
     <section class="glass-card rounded-2xl p-5 sm:p-6 mb-6">
       <form id="extractForm" class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <label for="urlInput" class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-            Lien Wordwall (/embed/, /resource/, code iframe) ou URL CDN directe
+            Lien Wordwall (/embed/, /resource/, iframe) ou URL CDN directe
           </label>
           <button id="loadExampleBtn" type="button" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1.5 transition-colors self-start sm:self-auto cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -250,7 +377,7 @@
               type="text"
               autocomplete="off"
               spellcheck="false"
-              placeholder="https://wordwall.net/es/embed/4e3ac068235f4e4cae55793d84aa6633?themeId=3..."
+              placeholder="https://wordwall.net/es/embed/4e3ac068235f4e4cae55793d84aa6633 ou https://user.cdn.wordwall.net/..."
               class="bg-transparent border-none outline-none text-sm text-zinc-100 placeholder-zinc-600 w-full font-mono"
             />
             <button id="clearInputBtn" type="button" title="Effacer" class="hidden text-zinc-500 hover:text-zinc-300 p-1 rounded-lg transition-colors cursor-pointer">
@@ -274,7 +401,7 @@
         </div>
 
         <!-- Step-by-step live feedback banner -->
-        <div id="statusBanner" class="hidden rounded-xl px-4 py-3 text-xs flex items-center gap-3 border"></div>
+        <div id="statusBanner" class="hidden rounded-xl px-4 py-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 border"></div>
       </form>
 
       <!-- Collapsible Raw JSON Fallback Drawer -->
@@ -283,7 +410,7 @@
           <div>
             <h2 class="text-sm font-semibold text-zinc-200">Mode secours — Coller le JSON brut</h2>
             <p class="text-xs text-zinc-400">
-              Si Wordwall bloque tous les relais CORS publics temporairement, colle le contenu brut du fichier <code class="text-emerald-400 font-mono">.json</code> ici.
+              Colle directement le contenu brut du fichier <code class="text-emerald-400 font-mono">.json</code> ici pour l'analyser hors-ligne.
             </p>
           </div>
           <button id="parseManualBtn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
@@ -322,7 +449,7 @@
               </span>
             </div>
 
-            <div class="flex items-center gap-2 bg-[#0c0e11] border border-white/[0.07] rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center gap-2 bg-[#0c0c0f] border border-white/[0.07] rounded-xl px-3.5 py-2.5">
               <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
                 <polyline points="15 3 21 3 21 9"></polyline>
@@ -397,11 +524,11 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-white/[0.08] bg-[#0c0e11] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              <tr class="border-b border-white/[0.08] bg-[#0c0c0f] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 <th class="py-3.5 pl-5 pr-3 w-16">#</th>
-                <th class="py-3.5 px-4">Question / Terme (Primary)</th>
-                <th class="py-3.5 px-4">Réponse / Correspondance (Secondary)</th>
-                <th class="py-3.5 pl-3 pr-5 w-14 text-right">Action</th>
+                <th class="py-3.5 px-4">QUESTION / TERME</th>
+                <th class="py-3.5 px-4">RÉPONSE / CORRESPONDANCE</th>
+                <th class="py-3.5 pl-3 pr-5 w-16 text-right">Copier</th>
               </tr>
             </thead>
             <tbody id="answersTableBody" class="divide-y divide-white/[0.06] text-sm"></tbody>
@@ -416,7 +543,7 @@
 
     <!-- Footer -->
     <footer class="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
-      <p>100% statique — Conçu pour GitHub Pages.</p>
+      <p>100% statique — Conçu pour <span class="text-zinc-400 font-mono">ingab.me/wordwall/</span>.</p>
       <p class="font-mono text-[11px] text-zinc-600">user.cdn.wordwall.net/content-models</p>
     </footer>
   </div>
@@ -424,35 +551,28 @@
   <script>
     (() => {
       // --- Constants & State ---
-      const EXAMPLE_URL = 'https://wordwall.net/es/embed/4e3ac068235f4e4cae55793d84aa6633?themeId=3&templateId=46&fontStackId=0';
+      const SAMPLE_CDN_URL = 'https://user.cdn.wordwall.net/content-models/1424358/4e3ac068235f4e4cae55793d84aa6633.json';
+      const STRICT_TIMEOUT_MS = 5000;
 
-      // Resilient sequential CORS relay chain
-      const CORS_RELAYS = [
+      const BOOKMARKLET_CODE = `javascript:(()=>{const g=location.pathname.match(/[a-f0-9]{32}/i)?.[0];const id=document.documentElement.innerHTML.match(/(?:activityId["']?\\s*[:=]\\s*["']?|content-models\\/)(\\d+)/i)?.[1];if(!g||!id){alert('Ouvre d\\'abord une page exercice Wordwall (/embed/ ou /resource/).');return;}window.open('https://ingab.me/wordwall/?cdn='+encodeURIComponent('https://user.cdn.wordwall.net/content-models/'+id+'/'+g+'.json'),'_blank');})();`;
+
+      // Fast parallel CORS relay pool
+      const PARALLEL_RELAYS = [
         {
-          name: 'AllOrigins (JSON)',
-          buildUrl: (target) => `https://api.allorigins.win/get?url=${encodeURIComponent(target)}`,
-          parseResponse: async (res) => {
-            const payload = await res.json();
-            if (!payload || typeof payload.contents !== 'string') {
-              throw new Error('Enveloppe JSON AllOrigins vide');
-            }
-            return payload.contents;
-          },
-        },
-        {
-          name: 'CodeTabs',
-          buildUrl: (target) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}`,
-          parseResponse: async (res) => await res.text(),
+          name: 'AllOrigins',
+          buildUrl: (target) => `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
         },
         {
           name: 'CorsProxy.io',
           buildUrl: (target) => `https://corsproxy.io/?${encodeURIComponent(target)}`,
-          parseResponse: async (res) => await res.text(),
         },
         {
-          name: 'AllOrigins (Raw)',
-          buildUrl: (target) => `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
-          parseResponse: async (res) => await res.text(),
+          name: 'CodeTabs',
+          buildUrl: (target) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}`,
+        },
+        {
+          name: 'JinaReader',
+          buildUrl: (target) => `https://r.jina.ai/http://${target.replace(/^https?:\/\//i, '')}`,
         },
       ];
 
@@ -475,6 +595,14 @@
       const extractBtnText = document.getElementById('extractBtnText');
       const statusBanner = document.getElementById('statusBanner');
 
+      const toggleBridgeBtn = document.getElementById('toggleBridgeBtn');
+      const bridgeDrawer = document.getElementById('bridgeDrawer');
+      const closeBridgeBtn = document.getElementById('closeBridgeBtn');
+      const bookmarkletLink = document.getElementById('bookmarkletLink');
+      const copyBookmarkletBtn = document.getElementById('copyBookmarkletBtn');
+      const copyUserscriptBtn = document.getElementById('copyUserscriptBtn');
+      const userscriptCode = document.getElementById('userscriptCode');
+
       const toggleManualBtn = document.getElementById('toggleManualBtn');
       const manualDrawer = document.getElementById('manualDrawer');
       const rawJsonInput = document.getElementById('rawJsonInput');
@@ -495,14 +623,17 @@
       const tableSubtitle = document.getElementById('tableSubtitle');
       const toastContainer = document.getElementById('toastContainer');
 
+      // Initialize bookmarklet href
+      bookmarkletLink.setAttribute('href', BOOKMARKLET_CODE);
+
       // --- Toast & Clipboard Helpers ---
       function showToast(message, type = 'success') {
         const toast = document.createElement('div');
         const isError = type === 'error';
         toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-medium border shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0 ${
           isError
-            ? 'bg-red-950/90 border-red-500/30 text-red-200'
-            : 'bg-[#111417]/95 border-emerald-500/30 text-zinc-100'
+            ? 'bg-red-950/95 border-red-500/30 text-red-200'
+            : 'bg-[#121215]/95 border-emerald-500/30 text-zinc-100'
         }`;
 
         toast.innerHTML = isError
@@ -559,8 +690,8 @@
       }
 
       /**
-       * Strips Wordwall XML/HTML formatting tags (<n>, <b>, <i>, <u>, <br>, etc.)
-       * and decodes HTML entities into clean, readable plain text.
+       * Strips Wordwall XML/HTML tags (<n>, <b>, <i>, <br>, etc.) cleanly
+       * while preserving text and decoding HTML entities.
        */
       function cleanWordwallText(raw) {
         if (raw === null || raw === undefined) return '';
@@ -589,7 +720,7 @@
         }
       }
 
-      function setStatus(message, type = 'info') {
+      function setStatus(message, type = 'info', showBridgeCta = false) {
         statusBanner.classList.remove(
           'hidden',
           'bg-red-950/50',
@@ -598,7 +729,7 @@
           'bg-emerald-950/40',
           'border-emerald-500/25',
           'text-emerald-200',
-          'bg-[#181c20]/90',
+          'bg-[#18181c]/95',
           'border-white/10',
           'text-zinc-300'
         );
@@ -606,184 +737,230 @@
         let iconSvg = '';
         if (type === 'error') {
           statusBanner.classList.add('bg-red-950/50', 'border-red-500/30', 'text-red-200');
-          iconSvg = `<svg class="w-4 h-4 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+          iconSvg = `<svg class="w-4 h-4 text-red-400 shrink-0 mt-0.5 sm:mt-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
         } else if (type === 'success') {
           statusBanner.classList.add('bg-emerald-950/40', 'border-emerald-500/25', 'text-emerald-200');
           iconSvg = `<svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
         } else {
-          statusBanner.classList.add('bg-[#181c20]/90', 'border-white/10', 'text-zinc-300');
+          statusBanner.classList.add('bg-[#18181c]/95', 'border-white/10', 'text-zinc-300');
           iconSvg = `<svg class="w-4 h-4 text-emerald-400 animate-spin-fast shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>`;
         }
 
-        statusBanner.innerHTML = `${iconSvg}<span>${escapeHtml(message)}</span>`;
+        const ctaButtonHtml = showBridgeCta
+          ? `<button type="button" id="inlineOpenBridgeBtn" class="btn-accent-ghost px-3 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+               Ouvrir le Pont 1-Clic
+             </button>`
+          : '';
+
+        statusBanner.innerHTML = `
+          <div class="flex items-start sm:items-center gap-2.5">
+            ${iconSvg}
+            <span class="leading-relaxed">${escapeHtml(message)}</span>
+          </div>
+          ${ctaButtonHtml}
+        `;
+
+        if (showBridgeCta) {
+          const inlineBtn = document.getElementById('inlineOpenBridgeBtn');
+          if (inlineBtn) {
+            inlineBtn.addEventListener('click', () => {
+              bridgeDrawer.classList.remove('hidden');
+              bridgeDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+          }
+        }
       }
 
       function clearStatus() {
         statusBanner.classList.add('hidden');
       }
 
-      // --- Network Helpers ---
-      async function fetchRawWithTimeout(url, timeoutMs = 11000) {
+      // --- Fast Timeout Fetch & Cloudflare Detection ---
+      async function fetchWithStrictTimeout(url, timeoutMs = STRICT_TIMEOUT_MS) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
           const response = await fetch(url, {
             signal: controller.signal,
-            headers: { Accept: 'application/json, text/html, */*' },
+            headers: { Accept: 'application/json, text/html, text/plain, */*' },
           });
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-          return response;
+          const text = await response.text();
+          return { ok: response.ok, status: response.status, text };
         } finally {
           clearTimeout(timer);
         }
       }
 
       /**
-       * Fetches a URL through the sequential CORS relay chain.
+       * Detects Cloudflare interstitial / 403 block pages so we never scrape
+       * bogus Cloudflare Ray/challenge numbers (such as 75886791).
        */
-      async function fetchHtmlViaRelays(targetUrl, onProgress = null) {
-        const errors = [];
-        for (const relay of CORS_RELAYS) {
-          try {
-            if (onProgress) {
-              onProgress(`Recherche de l'activityId via ${relay.name}...`);
-            }
-            const res = await fetchRawWithTimeout(relay.buildUrl(targetUrl), 12000);
-            const text = await relay.parseResponse(res);
-            if (text && text.trim().length > 100) {
-              return text;
-            }
-            throw new Error('Contenu HTML trop court ou vide');
-          } catch (err) {
-            errors.push(`${relay.name}: ${err.message}`);
-          }
-        }
-        throw new Error(`Tous les relais ont échoué sur ${targetUrl} (${errors.join(' | ')})`);
+      function isCloudflareBlocked(html) {
+        if (!html || typeof html !== 'string') return true;
+        const lower = html.toLowerCase();
+        const cfSignatures = [
+          'just a moment...',
+          'cf-browser-verification',
+          '_cf_chl_opt',
+          'attention required! | cloudflare',
+          'cf-error-details',
+          'enable javascript and cookies to continue',
+          'checking your browser before accessing',
+        ];
+        return cfSignatures.some((sig) => lower.includes(sig));
       }
 
       /**
-       * Attempts to fetch and validate JSON from user.cdn.wordwall.net.
-       * Tries direct browser fetch first (fast, no proxy needed), then falls back to CORS relays.
+       * Strict activityId extraction tied explicitly to activityId or content-models.
        */
-      async function fetchValidCdnJson(cdnUrl, onProgress = null) {
-        // 1. Direct fetch attempt
-        try {
-          if (onProgress) onProgress(`Vérification directe du modèle JSON sur le CDN...`);
-          const directRes = await fetchRawWithTimeout(cdnUrl, 8500);
-          const text = await directRes.text();
-          const parsed = JSON.parse(text);
-          if (parsed && typeof parsed === 'object') {
-            return parsed;
-          }
-        } catch {
-          // Proceed to CORS relays if direct fetch fails or returns non-JSON (e.g. XML AccessDenied)
-        }
+      function extractStrictActivityIds(html) {
+        if (!html || isCloudflareBlocked(html)) return [];
 
-        // 2. Fallback via CORS relays
-        for (const relay of CORS_RELAYS) {
-          try {
-            if (onProgress) onProgress(`Téléchargement du JSON CDN via ${relay.name}...`);
-            const res = await fetchRawWithTimeout(relay.buildUrl(cdnUrl), 10000);
-            const text = await relay.parseResponse(res);
-            const parsed = JSON.parse(text);
-            if (parsed && typeof parsed === 'object') {
-              return parsed;
-            }
-          } catch {
-            // Try next relay
-          }
-        }
-
-        return null;
-      }
-
-      // --- Input & Activity ID Parsing ---
-      function normalizeInputUrl(rawInput) {
-        let cleaned = rawInput.trim();
-        // If user pasted an <iframe> snippet, extract its src attribute
-        if (cleaned.includes('<iframe')) {
-          const srcMatch = cleaned.match(/src\s*=\s*["']([^"']+)["']/i);
-          if (srcMatch && srcMatch[1]) {
-            cleaned = srcMatch[1].trim();
-          }
-        }
-        return cleaned;
-      }
-
-      function buildOrderedCandidateUrls(normalizedInput, guid) {
-        const urls = [];
-        const addUnique = (u) => {
-          if (u && !urls.includes(u)) urls.push(u);
-        };
-
-        let langPrefix = '';
-        const langMatch = normalizedInput.match(/wordwall\.net\/([a-z]{2}(?:-[a-z]{2})?)\/(?:embed|resource)\//i);
-        if (langMatch && langMatch[1]) {
-          langPrefix = `/${langMatch[1].toLowerCase()}`;
-        }
-
-        // 1. Exact input URL (if it's an http(s) Wordwall page URL)
-        if (/^https?:\/\/(?:www\.)?wordwall\.net\//i.test(normalizedInput)) {
-          addUnique(normalizedInput);
-        }
-
-        // 2. /resource/{guid} equivalent preserving language prefix
-        if (langPrefix) {
-          addUnique(`https://wordwall.net${langPrefix}/resource/${guid}`);
-        }
-
-        // 3. Canonical /resource/{guid}
-        addUnique(`https://wordwall.net/resource/${guid}`);
-
-        // 4. Canonical /embed/{guid}
-        addUnique(`https://wordwall.net/embed/${guid}`);
-
-        return urls;
-      }
-
-      /**
-       * Extracts all candidate numeric activityIds from Wordwall HTML using strict regex patterns
-       * so query parameters like themeId=3 or templateId=46 are never falsely matched.
-       */
-      function extractCandidateActivityIds(html) {
-        const candidates = [];
-        const addId = (id) => {
-          if (id && /^\d{4,10}$/.test(id) && !candidates.includes(id)) {
-            candidates.push(id);
+        const ids = [];
+        const addId = (val) => {
+          if (val && /^\d{4,10}$/.test(val) && !ids.includes(val)) {
+            ids.push(val);
           }
         };
 
-        const patterns = [
+        const strictPatterns = [
+          /["']activityId["']\s*:\s*(\d+)/gi,
+          /activityId\s*=\s*["']?(\d+)/gi,
           /content-models\/(\d+)\//gi,
-          /["']?activityId["']?\s*[:=]\s*(?:Number\()?["']?(\d{4,10})["']?\)?/gi,
-          /["']?activity_id["']?\s*[:=]\s*(?:Number\()?["']?(\d{4,10})["']?\)?/gi,
-          /data-activity-id=["'](\d{4,10})["']/gi,
-          /\/play\/(\d{4,10})\//gi,
         ];
 
-        for (const regex of patterns) {
+        for (const regex of strictPatterns) {
           let match;
           while ((match = regex.exec(html)) !== null) {
             addId(match[1]);
           }
         }
 
-        return candidates;
+        return ids;
+      }
+
+      /**
+       * Direct CDN fast-path (<200ms, zero proxy).
+       */
+      async function fetchDirectCdnJson(cdnUrl) {
+        try {
+          const res = await fetchWithStrictTimeout(cdnUrl, STRICT_TIMEOUT_MS);
+          if (!res.ok) return null;
+          const parsed = JSON.parse(res.text);
+          if (parsed && typeof parsed === 'object' && (parsed.content || parsed.pairs || parsed.questions)) {
+            return parsed;
+          }
+        } catch {
+          // Invalid JSON or network error
+        }
+        return null;
+      }
+
+      /**
+       * Fires all CORS relays in parallel against target URLs with a strict 5-second timeout.
+       * Immediately resolves as soon as any relay yields an activityId validated by user.cdn.wordwall.net.
+       */
+      async function resolveActivityIdParallelRace(targetUrls, guid) {
+        let cfBlockedCount = 0;
+        const testedIds = new Set();
+        const tasks = [];
+
+        for (const targetUrl of targetUrls) {
+          for (const relay of PARALLEL_RELAYS) {
+            const proxiedUrl = relay.buildUrl(targetUrl);
+            const task = (async () => {
+              const res = await fetchWithStrictTimeout(proxiedUrl, STRICT_TIMEOUT_MS);
+              if (isCloudflareBlocked(res.text) || res.status === 403 || res.status === 503) {
+                cfBlockedCount++;
+                throw new Error('Cloudflare blocked');
+              }
+
+              const candidateIds = extractStrictActivityIds(res.text);
+              if (candidateIds.length === 0) {
+                throw new Error('No strict activityId in response');
+              }
+
+              for (const candidateId of candidateIds) {
+                if (testedIds.has(candidateId)) continue;
+                testedIds.add(candidateId);
+
+                const candidateCdnUrl = `https://user.cdn.wordwall.net/content-models/${candidateId}/${guid}.json`;
+                const validJson = await fetchDirectCdnJson(candidateCdnUrl);
+                if (validJson) {
+                  return {
+                    activityId: candidateId,
+                    cdnUrl: candidateCdnUrl,
+                    json: validJson,
+                  };
+                }
+              }
+
+              throw new Error('Candidate IDs rejected by CDN');
+            })();
+
+            tasks.push(task);
+          }
+        }
+
+        try {
+          return await Promise.any(tasks);
+        } catch {
+          return {
+            error: true,
+            cfBlockedCount,
+            testedIds: [...testedIds],
+          };
+        }
+      }
+
+      // --- Input & URL Normalization ---
+      function normalizeInput(raw) {
+        let str = raw.trim();
+        // Extract src from raw <iframe> HTML snippet if pasted
+        if (str.includes('<iframe')) {
+          const srcMatch = str.match(/src\s*=\s*["']([^"']+)["']/i);
+          if (srcMatch && srcMatch[1]) {
+            str = srcMatch[1].trim();
+          }
+        }
+        return str;
+      }
+
+      function buildTargetPageUrls(normalizedInput, guid) {
+        const urls = [];
+        const addUrl = (u) => {
+          if (u && !urls.includes(u)) urls.push(u);
+        };
+
+        const langMatch = normalizedInput.match(/wordwall\.net\/([a-z]{2}(?:-[a-z]{2})?)\/(?:embed|resource)\//i);
+        const langSegment = langMatch && langMatch[1] ? `/${langMatch[1].toLowerCase()}` : '';
+
+        // 1. Normalized /resource/ URL (replacing /embed/ with /resource/, stripping noisy query params)
+        if (langSegment) {
+          addUrl(`https://wordwall.net${langSegment}/resource/${guid}`);
+        }
+        addUrl(`https://wordwall.net/resource/${guid}`);
+
+        // 2. Original URL if it is a valid wordwall.net link
+        if (/^https?:\/\/(?:www\.)?wordwall\.net\//i.test(normalizedInput)) {
+          addUrl(normalizedInput);
+        }
+
+        return urls;
       }
 
       // --- Universal Wordwall JSON Parser ---
-      function extractTextFromNode(node) {
+      function extractNodeText(node) {
         if (!node) return '';
         if (typeof node === 'string' || typeof node === 'number') {
           return cleanWordwallText(node);
         }
         if (typeof node === 'object') {
-          const textVal = cleanWordwallText(
+          const txt = cleanWordwallText(
             node.text ?? node.title ?? node.term ?? node.word ?? node.label ?? node.value ?? ''
           );
-          if (textVal) return textVal;
+          if (txt) return txt;
           if (node.image) return '[Image]';
           if (node.sound) return '[Audio]';
         }
@@ -793,37 +970,35 @@
       function parseWordwallJsonModel(jsonObj) {
         const content = jsonObj?.content || jsonObj;
         const rows = [];
-        let modeDescription = 'Données extraites dans l’ordre du modèle JSON';
+        let modeDescription = 'Données extraites dans l’ordre exact du modèle JSON';
 
-        // 1. content.pairs (Matching pairs, Find the match, Match up, etc.)
+        // 1. content.pairs
         if (Array.isArray(content?.pairs) && content.pairs.length > 0) {
           content.pairs.forEach((pair, idx) => {
-            const pText = extractTextFromNode(pair?.primary);
-            const sText = extractTextFromNode(pair?.secondary);
+            const pText = extractNodeText(pair?.primary);
+            const sText = extractNodeText(pair?.secondary);
             rows.push({
               index: idx + 1,
               primary: pText || `Élément #${idx + 1}`,
               secondary: sText || '—',
-              primaryImage: pair?.primary?.image || null,
-              secondaryImage: pair?.secondary?.image || null,
             });
           });
           modeDescription = `${rows.length} paires extraites dans l'ordre exact (content.pairs)`;
           return { rows, modeDescription };
         }
 
-        // 2. content.questions (Quiz, Gameshow quiz, Maze chase, Airplane, etc.)
+        // 2. content.questions
         if (Array.isArray(content?.questions) && content.questions.length > 0) {
           content.questions.forEach((q, idx) => {
             const qText =
-              extractTextFromNode(q?.question) ||
+              extractNodeText(q?.question) ||
               cleanWordwallText(q?.text ?? q?.prompt ?? '') ||
               `Question ${idx + 1}`;
             let answers = [];
             if (Array.isArray(q?.answers)) {
               const correctOnes = q.answers.filter((a) => a?.isCorrect === true || a?.correct === true);
-              const targetAnswers = correctOnes.length > 0 ? correctOnes : q.answers;
-              answers = targetAnswers.map((a) => extractTextFromNode(a)).filter(Boolean);
+              const sourceList = correctOnes.length > 0 ? correctOnes : q.answers;
+              answers = sourceList.map((a) => extractNodeText(a)).filter(Boolean);
             }
             rows.push({
               index: idx + 1,
@@ -835,17 +1010,17 @@
           return { rows, modeDescription };
         }
 
-        // 3. content.groups (Group sort)
+        // 3. content.groups
         if (Array.isArray(content?.groups) && content.groups.length > 0) {
           let counter = 1;
           content.groups.forEach((grp, gIdx) => {
-            const groupTitle = extractTextFromNode(grp?.title ?? grp?.name ?? grp) || `Groupe ${gIdx + 1}`;
+            const groupTitle = extractNodeText(grp?.title ?? grp?.name ?? grp) || `Groupe ${gIdx + 1}`;
             const groupItems = Array.isArray(grp?.items) ? grp.items : [];
             if (groupItems.length > 0) {
               groupItems.forEach((it) => {
                 rows.push({
                   index: counter++,
-                  primary: extractTextFromNode(it) || '—',
+                  primary: extractNodeText(it) || '—',
                   secondary: groupTitle,
                 });
               });
@@ -853,7 +1028,7 @@
               rows.push({
                 index: counter++,
                 primary: groupTitle,
-                secondary: 'Groupe vide',
+                secondary: 'Groupe',
               });
             }
           });
@@ -861,7 +1036,7 @@
           return { rows, modeDescription };
         }
 
-        // 4. content.items / words / definitions / clues / sentences
+        // 4. content.items / content.words
         const listKeys = ['items', 'words', 'definitions', 'clues', 'sentences'];
         for (const key of listKeys) {
           if (Array.isArray(content?.[key]) && content[key].length > 0) {
@@ -874,22 +1049,22 @@
                 });
               } else if (entry && typeof entry === 'object') {
                 const pText =
-                  extractTextFromNode(entry.term) ||
-                  extractTextFromNode(entry.primary) ||
-                  extractTextFromNode(entry.word) ||
-                  extractTextFromNode(entry.prompt) ||
-                  extractTextFromNode(entry.question) ||
-                  extractTextFromNode(entry.text) ||
-                  extractTextFromNode(entry.title) ||
+                  extractNodeText(entry.term) ||
+                  extractNodeText(entry.primary) ||
+                  extractNodeText(entry.word) ||
+                  extractNodeText(entry.prompt) ||
+                  extractNodeText(entry.question) ||
+                  extractNodeText(entry.text) ||
+                  extractNodeText(entry.title) ||
                   `Élément #${idx + 1}`;
 
                 const sText =
-                  extractTextFromNode(entry.definition) ||
-                  extractTextFromNode(entry.secondary) ||
-                  extractTextFromNode(entry.clue) ||
-                  extractTextFromNode(entry.answer) ||
-                  extractTextFromNode(entry.hint) ||
-                  extractTextFromNode(entry.description) ||
+                  extractNodeText(entry.definition) ||
+                  extractNodeText(entry.secondary) ||
+                  extractNodeText(entry.clue) ||
+                  extractNodeText(entry.answer) ||
+                  extractNodeText(entry.hint) ||
+                  extractNodeText(entry.description) ||
                   '—';
 
                 rows.push({
@@ -904,138 +1079,82 @@
           }
         }
 
-        // 5. Fallback text collector for any custom/exotic template structure
-        const collectedStrings = [];
-        function walkObject(obj) {
-          if (!obj || typeof obj !== 'object') return;
-          if (typeof obj.text === 'string') {
-            const cleaned = cleanWordwallText(obj.text);
-            if (cleaned) collectedStrings.push(cleaned);
-            return;
-          }
-          for (const val of Object.values(obj)) {
-            if (Array.isArray(val)) {
-              val.forEach(walkObject);
-            } else if (val && typeof val === 'object') {
-              walkObject(val);
-            }
-          }
-        }
-        walkObject(content);
-
-        if (collectedStrings.length > 0) {
-          collectedStrings.forEach((txt, idx) => {
-            rows.push({
-              index: idx + 1,
-              primary: txt,
-              secondary: 'Texte extrait',
-            });
-          });
-          modeDescription = `${rows.length} textes extraits depuis le modèle`;
-        }
-
         return { rows, modeDescription };
       }
 
-      // --- Main Extraction Orchestrator ---
+      // --- Main Extraction Flow ---
       async function handleExtraction(rawInput) {
-        const normalizedInput = normalizeInputUrl(rawInput);
-        if (!normalizedInput) {
-          setStatus('Colle d’abord un lien Wordwall valide.', 'error');
+        const normalized = normalizeInput(rawInput);
+        if (!normalized) {
+          setStatus('Colle d’abord un lien Wordwall ou une URL CDN.', 'error');
           return;
         }
 
         clearStatus();
-        setLoading(true, 'Analyse du lien Wordwall...');
+        setLoading(true, 'Analyse rapide du lien...');
 
         try {
-          let resolvedCdnUrl = '';
-          let resolvedActivityId = null;
-          let resolvedGuid = null;
-          let validJson = null;
-
-          // Case A: Direct CDN JSON URL pasted by user
-          const directCdnMatch = normalizedInput.match(
+          // Fast-path 1: Direct user.cdn.wordwall.net JSON URL (<200ms, zero proxy)
+          const directCdnMatch = normalized.match(
             /https?:\/\/user\.cdn\.wordwall\.net\/content-models\/(\d+)\/([a-f0-9]{32})\.json/i
           );
 
           if (directCdnMatch) {
-            resolvedActivityId = directCdnMatch[1];
-            resolvedGuid = directCdnMatch[2].toLowerCase();
-            resolvedCdnUrl = `https://user.cdn.wordwall.net/content-models/${resolvedActivityId}/${resolvedGuid}.json`;
+            const activityId = directCdnMatch[1];
+            const guid = directCdnMatch[2].toLowerCase();
+            const cleanCdnUrl = `https://user.cdn.wordwall.net/content-models/${activityId}/${guid}.json`;
 
-            validJson = await fetchValidCdnJson(resolvedCdnUrl, (msg) => setLoading(true, msg));
-            if (!validJson) {
-              throw new Error(`Impossible de récupérer un JSON valide depuis ${resolvedCdnUrl}`);
-            }
-          } else {
-            // Case B: Standard Wordwall URL (/embed/, /resource/, or bare 32-char GUID)
-            const guidMatch = normalizedInput.match(/[a-f0-9]{32}/i);
-            if (!guidMatch) {
-              throw new Error(
-                'Identifiant GUID (32 caractères hexadécimaux) introuvable dans ce lien. Vérifie l’URL Wordwall.'
-              );
-            }
-            resolvedGuid = guidMatch[0].toLowerCase();
-
-            const candidateUrls = buildOrderedCandidateUrls(normalizedInput, resolvedGuid);
-            const testedIds = new Set();
-            let lastFetchError = '';
-
-            for (let i = 0; i < candidateUrls.length; i++) {
-              const targetPageUrl = candidateUrls[i];
-              setLoading(
-                true,
-                `Inspection de la page Wordwall (${i + 1}/${candidateUrls.length}) pour trouver l'activityId...`
-              );
-
-              let html = '';
-              try {
-                html = await fetchHtmlViaRelays(targetPageUrl, (msg) => setLoading(true, msg));
-              } catch (err) {
-                lastFetchError = err.message;
-                continue;
-              }
-
-              const candidateIds = extractCandidateActivityIds(html);
-              for (const candidateId of candidateIds) {
-                if (testedIds.has(candidateId)) continue;
-                testedIds.add(candidateId);
-
-                const candidateCdnUrl = `https://user.cdn.wordwall.net/content-models/${candidateId}/${resolvedGuid}.json`;
-                setLoading(true, `Vérification du modèle CDN pour l'activityId ${candidateId}...`);
-
-                const jsonResult = await fetchValidCdnJson(candidateCdnUrl, (msg) => setLoading(true, msg));
-                if (jsonResult) {
-                  resolvedActivityId = candidateId;
-                  resolvedCdnUrl = candidateCdnUrl;
-                  validJson = jsonResult;
-                  break;
-                }
-              }
-
-              if (validJson) break;
+            setLoading(true, 'Chargement direct depuis user.cdn.wordwall.net...');
+            const jsonObj = await fetchDirectCdnJson(cleanCdnUrl);
+            if (!jsonObj) {
+              throw new Error(`Le fichier JSON est introuvable ou inaccessible à l'adresse ${cleanCdnUrl}`);
             }
 
-            if (!validJson) {
-              const detail =
-                testedIds.size > 0
-                  ? `IDs testés (${[...testedIds].join(', ')}) rejetés par le CDN.`
-                  : lastFetchError || 'Aucun activityId trouvé dans le HTML récupéré.';
-              throw new Error(
-                `Impossible de résoudre automatiquement le modèle JSON pour ce lien. ${detail} Utilise le « Mode secours (JSON brut) » si besoin.`
-              );
-            }
+            renderExtractedData(jsonObj, cleanCdnUrl, activityId, guid);
+            setStatus(`Extraction directe réussie (Activity ID : ${activityId}) !`, 'success');
+            return;
           }
 
-          renderExtractedData(validJson, resolvedCdnUrl, resolvedActivityId, resolvedGuid);
-          setStatus(
-            `Extraction réussie (Activity ID : ${resolvedActivityId}) ! Toutes les réponses sont affichées ci-dessous.`,
-            'success'
-          );
+          // Fast-path 2: Standard Wordwall URL (/embed/{guid} or /resource/{guid})
+          const guidMatch = normalized.match(/[a-f0-9]{32}/i);
+          if (!guidMatch) {
+            throw new Error(
+              'Identifiant GUID (32 caractères hexadécimaux) introuvable. Vérifie le lien Wordwall collé.'
+            );
+          }
+
+          const guid = guidMatch[0].toLowerCase();
+          const targetUrls = buildTargetPageUrls(normalized, guid);
+
+          setLoading(true, 'Course parallèle des relais CORS (timeout max 5s)...');
+          const raceResult = await resolveActivityIdParallelRace(targetUrls, guid);
+
+          if (raceResult && !raceResult.error) {
+            renderExtractedData(raceResult.json, raceResult.cdnUrl, raceResult.activityId, guid);
+            setStatus(
+              `Résolution réussie en quelques secondes (Activity ID : ${raceResult.activityId}) !`,
+              'success'
+            );
+            return;
+          }
+
+          // Actionable error when Cloudflare blocks public CORS relays
+          if (raceResult.cfBlockedCount > 0) {
+            setStatus(
+              'Cloudflare a bloqué les relais CORS publics sur wordwall.net (403). Utilise le « Pont 1-Clic » depuis ton onglet Wordwall ouvert ou colle directement le lien CDN.',
+              'error',
+              true
+            );
+          } else {
+            setStatus(
+              'Impossible de récupérer l’activityId automatiquement (page privée ou protégée par Cloudflare). Utilise le « Pont 1-Clic » ou le « Mode secours (JSON brut) ».',
+              'error',
+              true
+            );
+          }
         } catch (err) {
           console.error(err);
-          setStatus(err.message || 'Erreur inattendue lors de l’extraction.', 'error');
+          setStatus(err.message || 'Erreur lors de l’extraction.', 'error', true);
         } finally {
           setLoading(false);
         }
@@ -1047,7 +1166,7 @@
 
         if (rows.length === 0) {
           throw new Error(
-            'Le JSON a bien été chargé, mais aucune donnée exploitable n’a été trouvée dans ce template.'
+            'Le JSON a été chargé mais ne contient aucune structure reconnue (pairs, questions, groups ou items).'
           );
         }
 
@@ -1066,7 +1185,7 @@
           cdnUrlLink.classList.add('text-emerald-400');
           copyCdnUrlBtn.disabled = false;
         } else {
-          cdnUrlLink.textContent = 'Source locale — Mode secours (JSON importé manuellement)';
+          cdnUrlLink.textContent = 'Source locale — Mode secours (JSON brut)';
           cdnUrlLink.href = '#';
           cdnUrlLink.classList.add('pointer-events-none', 'text-zinc-400');
           cdnUrlLink.classList.remove('text-emerald-400');
@@ -1111,13 +1230,13 @@
         rowsToRender.forEach((row, idx) => {
           const tr = document.createElement('tr');
           tr.className = 'row-animate hover:bg-white/[0.03] transition-colors group';
-          tr.style.animationDelay = `${Math.min(idx * 25, 450)}ms`;
+          tr.style.animationDelay = `${Math.min(idx * 20, 380)}ms`;
 
-          const pairCopyPayload = `${row.primary} → ${row.secondary}`;
+          const pairCopyPayload = `${row.primary}\t${row.secondary}`;
 
           tr.innerHTML = `
             <td class="py-3.5 pl-5 pr-3 font-mono text-xs text-zinc-500 tabular-nums select-none">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#181c20] border border-white/[0.06] text-zinc-400">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#18181c] border border-white/[0.06] text-zinc-400">
                 ${row.index}
               </span>
             </td>
@@ -1164,14 +1283,30 @@
       });
 
       loadExampleBtn.addEventListener('click', () => {
-        urlInput.value = EXAMPLE_URL;
+        urlInput.value = SAMPLE_CDN_URL;
         clearInputBtn.classList.remove('hidden');
-        handleExtraction(EXAMPLE_URL);
+        handleExtraction(SAMPLE_CDN_URL);
       });
 
       extractForm.addEventListener('submit', (e) => {
         e.preventDefault();
         handleExtraction(urlInput.value);
+      });
+
+      toggleBridgeBtn.addEventListener('click', () => {
+        bridgeDrawer.classList.toggle('hidden');
+      });
+
+      closeBridgeBtn.addEventListener('click', () => {
+        bridgeDrawer.classList.add('hidden');
+      });
+
+      copyBookmarkletBtn.addEventListener('click', () => {
+        copyTextToClipboard(BOOKMARKLET_CODE, 'Code du bookmarklet copié !');
+      });
+
+      copyUserscriptBtn.addEventListener('click', () => {
+        copyTextToClipboard(userscriptCode.textContent, 'Script Tampermonkey copié !');
       });
 
       toggleManualBtn.addEventListener('click', () => {
@@ -1239,9 +1374,9 @@
       copyAllBtn.addEventListener('click', () => {
         if (!currentState.rows.length) return;
         const formatted = currentState.rows
-          .map((r) => `${r.index}. ${r.primary} — ${r.secondary}`)
+          .map((r) => `${r.index}. ${r.primary}\t${r.secondary}`)
           .join('\n');
-        copyTextToClipboard(formatted, `${currentState.rows.length} réponses copiées !`);
+        copyTextToClipboard(formatted, `${currentState.rows.length} lignes copiées !`);
       });
 
       answersTableBody.addEventListener('click', (e) => {
@@ -1253,14 +1388,15 @@
         }
       });
 
-      // Auto-run if ?url=... query parameter is present
+      // Boot: Check URLSearchParams for ?cdn= or ?url= and auto-extract immediately
       window.addEventListener('DOMContentLoaded', () => {
         const params = new URLSearchParams(window.location.search);
-        const queryUrl = params.get('url');
-        if (queryUrl && queryUrl.trim()) {
-          urlInput.value = queryUrl.trim();
+        const incoming = params.get('cdn') || params.get('url');
+        if (incoming && incoming.trim()) {
+          const cleanIncoming = incoming.trim();
+          urlInput.value = cleanIncoming;
           clearInputBtn.classList.remove('hidden');
-          handleExtraction(queryUrl.trim());
+          handleExtraction(cleanIncoming);
         }
       });
     })();
