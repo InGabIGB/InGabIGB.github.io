@@ -1,10 +1,9 @@
-```html
 <!DOCTYPE html>
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wordwall Answer Extractor — Extracteur de corrigés JSON</title>
+  <title>Wordwall Answer Extractor — Extracteur de corrigés CDN</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,12 +19,11 @@
           },
           colors: {
             obsidian: {
-              bg: '#09090b',
-              card: '#121215',
-              control: '#18181c',
-              hover: '#1f1f25',
+              bg: '#090a0c',
+              card: '#111417',
+              control: '#181c20',
+              hover: '#1e2329',
             },
-            emeraldAccent: '#10b981',
           },
         },
       },
@@ -33,13 +31,12 @@
   </script>
   <style>
     :root {
-      --bg-base: #09090b;
-      --bg-card: #121215;
-      --bg-control: #18181c;
+      --bg-base: #090a0c;
+      --bg-card: #111417;
+      --bg-control: #181c20;
       --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.15);
       --accent: #10b981;
-      --accent-glow: rgba(16, 185, 129, 0.22);
       --spring: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -55,16 +52,16 @@
       -moz-osx-font-smoothing: grayscale;
       min-height: 100vh;
       background-image:
-        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.11), transparent),
-        radial-gradient(ellipse 60% 40% at 85% 10%, rgba(6, 182, 212, 0.06), transparent);
+        radial-gradient(ellipse 75% 45% at 50% -15%, rgba(16, 185, 129, 0.12), transparent),
+        radial-gradient(ellipse 55% 35% at 85% 5%, rgba(20, 184, 166, 0.06), transparent);
     }
 
     .glass-card {
-      background: linear-gradient(180deg, rgba(24, 24, 28, 0.72) 0%, rgba(18, 18, 21, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(24, 28, 32, 0.72) 0%, rgba(17, 20, 23, 0.94) 100%);
       border: 1px solid var(--border-subtle);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.06),
-        0 18px 40px -15px rgba(0, 0, 0, 0.65);
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 18px 40px -15px rgba(0, 0, 0, 0.7);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
@@ -72,25 +69,25 @@
     .control-surface {
       background-color: var(--bg-control);
       border: 1px solid var(--border-subtle);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
       transition: all 0.25s var(--spring);
     }
 
     .control-surface:hover {
       border-color: var(--border-strong);
-      background-color: #1e1e24;
+      background-color: #1d2227;
     }
 
     .control-surface:focus-within {
       border-color: rgba(16, 185, 129, 0.55);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.06),
-        0 0 0 3px rgba(16, 185, 129, 0.15);
+        0 0 0 3px rgba(16, 185, 129, 0.16);
     }
 
     .btn-primary {
       background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-      color: #042f2e;
+      color: #032219;
       font-weight: 600;
       border: 1px solid rgba(255, 255, 255, 0.18);
       box-shadow:
@@ -117,22 +114,27 @@
     }
 
     .btn-secondary {
-      background-color: #18181c;
+      background-color: var(--bg-control);
       color: #e4e4e7;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
       transition: all 0.22s var(--spring);
     }
 
     .btn-secondary:hover:not(:disabled) {
-      background-color: #212127;
-      border-color: rgba(255, 255, 255, 0.15);
+      background-color: #21262c;
+      border-color: rgba(255, 255, 255, 0.16);
       color: #ffffff;
       transform: translateY(-1px);
     }
 
     .btn-secondary:active:not(:disabled) {
       transform: translateY(0) scale(0.985);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .tabular-nums {
@@ -165,25 +167,24 @@
       animation: spin 0.75s linear infinite;
     }
 
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
     }
     ::-webkit-scrollbar-track {
-      background: #09090b;
+      background: #090a0c;
     }
     ::-webkit-scrollbar-thumb {
-      background: #27272a;
+      background: #272b30;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #3f3f46;
+      background: #3a4048;
     }
   </style>
 </head>
 <body class="selection:bg-emerald-500/30 selection:text-emerald-200">
-  <!-- Toast notification container -->
+  <!-- Toast container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -205,7 +206,7 @@
             </span>
           </div>
           <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">
-            Extraction directe des modèles de données et réponses ordonnées depuis le CDN Wordwall.
+            Résolution automatique des liens Wordwall et extraction ordonnée depuis le CDN.
           </p>
         </div>
       </div>
@@ -228,7 +229,7 @@
       <form id="extractForm" class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <label for="urlInput" class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-            Lien Wordwall (/embed/, /resource/) ou URL CDN directe
+            Lien Wordwall (/embed/, /resource/, code iframe) ou URL CDN directe
           </label>
           <button id="loadExampleBtn" type="button" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1.5 transition-colors self-start sm:self-auto cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -249,7 +250,7 @@
               type="text"
               autocomplete="off"
               spellcheck="false"
-              placeholder="https://wordwall.net/es/embed/4e3ac068235f4e4cae55793d84aa6633..."
+              placeholder="https://wordwall.net/es/embed/4e3ac068235f4e4cae55793d84aa6633?themeId=3..."
               class="bg-transparent border-none outline-none text-sm text-zinc-100 placeholder-zinc-600 w-full font-mono"
             />
             <button id="clearInputBtn" type="button" title="Effacer" class="hidden text-zinc-500 hover:text-zinc-300 p-1 rounded-lg transition-colors cursor-pointer">
@@ -272,7 +273,7 @@
           </button>
         </div>
 
-        <!-- Status / Progress Bar -->
+        <!-- Step-by-step live feedback banner -->
         <div id="statusBanner" class="hidden rounded-xl px-4 py-3 text-xs flex items-center gap-3 border"></div>
       </form>
 
@@ -282,7 +283,7 @@
           <div>
             <h2 class="text-sm font-semibold text-zinc-200">Mode secours — Coller le JSON brut</h2>
             <p class="text-xs text-zinc-400">
-              Si les proxys CORS sont saturés ou hors-ligne, colle directement le contenu du fichier <code class="text-emerald-400 font-mono">.json</code> ci-dessous.
+              Si Wordwall bloque tous les relais CORS publics temporairement, colle le contenu brut du fichier <code class="text-emerald-400 font-mono">.json</code> ici.
             </p>
           </div>
           <button id="parseManualBtn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
@@ -302,7 +303,7 @@
       </div>
     </section>
 
-    <!-- Results Section (Hidden until extracted) -->
+    <!-- Results Section -->
     <main id="resultsSection" class="hidden space-y-6">
       <!-- CDN JSON URL Card -->
       <section class="glass-card rounded-2xl p-5 sm:p-6">
@@ -310,10 +311,10 @@
           <div class="space-y-2 min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Source JSON CDN</span>
-              <span id="badgeActivityId" class="hidden px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-zinc-800/90 text-zinc-300 border border-white/[0.08] tabular-nums">
+              <span id="badgeActivityId" class="hidden px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-[#181c20] text-zinc-300 border border-white/[0.08] tabular-nums">
                 Activity ID: —
               </span>
-              <span id="badgeTemplateId" class="hidden px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-zinc-800/90 text-zinc-300 border border-white/[0.08] tabular-nums">
+              <span id="badgeTemplateId" class="hidden px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-[#181c20] text-zinc-300 border border-white/[0.08] tabular-nums">
                 Template: —
               </span>
               <span id="badgeCount" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 tabular-nums">
@@ -321,7 +322,7 @@
               </span>
             </div>
 
-            <div class="flex items-center gap-2 bg-[#0d0d10] border border-white/[0.07] rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center gap-2 bg-[#0c0e11] border border-white/[0.07] rounded-xl px-3.5 py-2.5">
               <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
                 <polyline points="15 3 21 3 21 9"></polyline>
@@ -362,7 +363,6 @@
 
       <!-- Ordered Answers Table Card -->
       <section class="glass-card rounded-2xl overflow-hidden">
-        <!-- Table Toolbar -->
         <div class="p-5 sm:p-6 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 class="text-base sm:text-lg font-semibold text-white">Réponses dans l'ordre du modèle</h2>
@@ -372,7 +372,6 @@
           </div>
 
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <!-- Live Filter Input -->
             <div class="control-surface rounded-xl px-3 py-2 flex items-center gap-2 min-w-[220px]">
               <svg class="w-4 h-4 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
@@ -395,24 +394,20 @@
           </div>
         </div>
 
-        <!-- Responsive Table Container -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-white/[0.08] bg-[#0e0e11] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              <tr class="border-b border-white/[0.08] bg-[#0c0e11] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 <th class="py-3.5 pl-5 pr-3 w-16">#</th>
                 <th class="py-3.5 px-4">Question / Terme (Primary)</th>
                 <th class="py-3.5 px-4">Réponse / Correspondance (Secondary)</th>
                 <th class="py-3.5 pl-3 pr-5 w-14 text-right">Action</th>
               </tr>
             </thead>
-            <tbody id="answersTableBody" class="divide-y divide-white/[0.06] text-sm">
-              <!-- Rows injected dynamically -->
-            </tbody>
+            <tbody id="answersTableBody" class="divide-y divide-white/[0.06] text-sm"></tbody>
           </table>
         </div>
 
-        <!-- Empty filter state -->
         <div id="emptyFilterState" class="hidden py-12 px-4 text-center">
           <p class="text-sm text-zinc-400">Aucune ligne ne correspond à votre recherche.</p>
         </div>
@@ -421,7 +416,7 @@
 
     <!-- Footer -->
     <footer class="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
-      <p>100% statique — Conçu pour GitHub Pages. Aucune donnée envoyée vers un serveur tiers autre que les relais CORS publics.</p>
+      <p>100% statique — Conçu pour GitHub Pages.</p>
       <p class="font-mono text-[11px] text-zinc-600">user.cdn.wordwall.net/content-models</p>
     </footer>
   </div>
@@ -431,18 +426,33 @@
       // --- Constants & State ---
       const EXAMPLE_URL = 'https://wordwall.net/es/embed/4e3ac068235f4e4cae55793d84aa6633?themeId=3&templateId=46&fontStackId=0';
 
-      const CORS_PROXIES = [
+      // Resilient sequential CORS relay chain
+      const CORS_RELAYS = [
         {
-          name: 'AllOrigins',
-          buildUrl: (target) => `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
+          name: 'AllOrigins (JSON)',
+          buildUrl: (target) => `https://api.allorigins.win/get?url=${encodeURIComponent(target)}`,
+          parseResponse: async (res) => {
+            const payload = await res.json();
+            if (!payload || typeof payload.contents !== 'string') {
+              throw new Error('Enveloppe JSON AllOrigins vide');
+            }
+            return payload.contents;
+          },
         },
         {
           name: 'CodeTabs',
           buildUrl: (target) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}`,
+          parseResponse: async (res) => await res.text(),
         },
         {
           name: 'CorsProxy.io',
           buildUrl: (target) => `https://corsproxy.io/?${encodeURIComponent(target)}`,
+          parseResponse: async (res) => await res.text(),
+        },
+        {
+          name: 'AllOrigins (Raw)',
+          buildUrl: (target) => `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
+          parseResponse: async (res) => await res.text(),
         },
       ];
 
@@ -451,7 +461,7 @@
         activityId: null,
         guid: null,
         rawJson: null,
-        rows: [], // { index, primary, secondary }
+        rows: [],
       };
 
       // --- DOM Elements ---
@@ -485,14 +495,14 @@
       const tableSubtitle = document.getElementById('tableSubtitle');
       const toastContainer = document.getElementById('toastContainer');
 
-      // --- Utility Helpers ---
+      // --- Toast & Clipboard Helpers ---
       function showToast(message, type = 'success') {
         const toast = document.createElement('div');
         const isError = type === 'error';
         toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-medium border shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0 ${
           isError
             ? 'bg-red-950/90 border-red-500/30 text-red-200'
-            : 'bg-[#141418]/95 border-emerald-500/30 text-zinc-100'
+            : 'bg-[#111417]/95 border-emerald-500/30 text-zinc-100'
         }`;
 
         toast.innerHTML = isError
@@ -515,32 +525,28 @@
           if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(text);
           } else {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.left = '-9999px';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
+            fallbackCopy(text);
           }
           showToast(successMsg, 'success');
-        } catch (err) {
-          // Fallback execCommand
+        } catch {
           try {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.left = '-9999px';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
+            fallbackCopy(text);
             showToast(successMsg, 'success');
-          } catch (e) {
+          } catch {
             showToast('Impossible de copier automatiquement.', 'error');
           }
         }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
       }
 
       function escapeHtml(str) {
@@ -553,17 +559,14 @@
       }
 
       /**
-       * Strips Wordwall XML/HTML markup tags (<n>, <b>, <i>, <br>, etc.) safely
-       * while preserving readable spacing and HTML entity decoding.
+       * Strips Wordwall XML/HTML formatting tags (<n>, <b>, <i>, <u>, <br>, etc.)
+       * and decodes HTML entities into clean, readable plain text.
        */
       function cleanWordwallText(raw) {
         if (raw === null || raw === undefined) return '';
         let str = String(raw);
-        // Replace <br> variants with spaces or slashes
         str = str.replace(/<br\s*\/?>/gi, ' ');
-        // Strip tags like <n>, </n>, <b>, </b>, <i>, </i>, <u>, <span>, etc.
         str = str.replace(/<\/?[a-zA-Z0-9-]+(?:\s[^>]*)?>/g, '');
-        // Decode standard HTML entities via DOMParser
         const doc = new DOMParser().parseFromString(str, 'text/html');
         const decoded = doc.documentElement.textContent || '';
         return decoded.replace(/\s+/g, ' ').trim();
@@ -595,7 +598,7 @@
           'bg-emerald-950/40',
           'border-emerald-500/25',
           'text-emerald-200',
-          'bg-zinc-900/80',
+          'bg-[#181c20]/90',
           'border-white/10',
           'text-zinc-300'
         );
@@ -608,7 +611,7 @@
           statusBanner.classList.add('bg-emerald-950/40', 'border-emerald-500/25', 'text-emerald-200');
           iconSvg = `<svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
         } else {
-          statusBanner.classList.add('bg-zinc-900/80', 'border-white/10', 'text-zinc-300');
+          statusBanner.classList.add('bg-[#181c20]/90', 'border-white/10', 'text-zinc-300');
           iconSvg = `<svg class="w-4 h-4 text-emerald-400 animate-spin-fast shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>`;
         }
 
@@ -619,8 +622,8 @@
         statusBanner.classList.add('hidden');
       }
 
-      // --- Network & CORS Proxy Chain ---
-      async function fetchWithTimeout(url, timeoutMs = 11000) {
+      // --- Network Helpers ---
+      async function fetchRawWithTimeout(url, timeoutMs = 11000) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
@@ -631,213 +634,405 @@
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
           }
-          return await response.text();
+          return response;
         } finally {
           clearTimeout(timer);
         }
       }
 
-      async function fetchViaProxyChain(targetUrl, allowDirectFirst = false, onProgress = null) {
+      /**
+       * Fetches a URL through the sequential CORS relay chain.
+       */
+      async function fetchHtmlViaRelays(targetUrl, onProgress = null) {
         const errors = [];
-
-        if (allowDirectFirst) {
+        for (const relay of CORS_RELAYS) {
           try {
-            if (onProgress) onProgress('Requête directe vers le CDN Wordwall...');
-            return await fetchWithTimeout(targetUrl, 8000);
-          } catch (err) {
-            errors.push(`Direct: ${err.message}`);
-          }
-        }
-
-        for (const proxy of CORS_PROXIES) {
-          try {
-            if (onProgress) onProgress(`Passage par le relais ${proxy.name}...`);
-            const proxiedUrl = proxy.buildUrl(targetUrl);
-            const text = await fetchWithTimeout(proxiedUrl, 12000);
-            if (text && text.trim().length > 20) {
+            if (onProgress) {
+              onProgress(`Recherche de l'activityId via ${relay.name}...`);
+            }
+            const res = await fetchRawWithTimeout(relay.buildUrl(targetUrl), 12000);
+            const text = await relay.parseResponse(res);
+            if (text && text.trim().length > 100) {
               return text;
             }
-            throw new Error('Réponse vide');
+            throw new Error('Contenu HTML trop court ou vide');
           } catch (err) {
-            errors.push(`${proxy.name}: ${err.message}`);
+            errors.push(`${relay.name}: ${err.message}`);
           }
         }
-
-        throw new Error(`Échec de récupération (${errors.join(' | ')})`);
-      }
-
-      // --- Core Extraction Logic ---
-      function extractActivityIdFromHtml(html) {
-        const patterns = [
-          /["']?activityId["']?\s*[:=]\s*["']?(\d+)/i,
-          /content-models\/(\d+)\//i,
-          /data-activity-id=["'](\d+)["']/i,
-          /"id"\s*:\s*(\d{5,})\s*,\s*"guid"/i,
-        ];
-        for (const regex of patterns) {
-          const match = html.match(regex);
-          if (match && match[1]) {
-            return match[1];
-          }
-        }
-        return null;
+        throw new Error(`Tous les relais ont échoué sur ${targetUrl} (${errors.join(' | ')})`);
       }
 
       /**
-       * Normalizes any Wordwall JSON content structure into ordered rows:
-       * [{ index: 1, primary: "...", secondary: "..." }, ...]
+       * Attempts to fetch and validate JSON from user.cdn.wordwall.net.
+       * Tries direct browser fetch first (fast, no proxy needed), then falls back to CORS relays.
        */
+      async function fetchValidCdnJson(cdnUrl, onProgress = null) {
+        // 1. Direct fetch attempt
+        try {
+          if (onProgress) onProgress(`Vérification directe du modèle JSON sur le CDN...`);
+          const directRes = await fetchRawWithTimeout(cdnUrl, 8500);
+          const text = await directRes.text();
+          const parsed = JSON.parse(text);
+          if (parsed && typeof parsed === 'object') {
+            return parsed;
+          }
+        } catch {
+          // Proceed to CORS relays if direct fetch fails or returns non-JSON (e.g. XML AccessDenied)
+        }
+
+        // 2. Fallback via CORS relays
+        for (const relay of CORS_RELAYS) {
+          try {
+            if (onProgress) onProgress(`Téléchargement du JSON CDN via ${relay.name}...`);
+            const res = await fetchRawWithTimeout(relay.buildUrl(cdnUrl), 10000);
+            const text = await relay.parseResponse(res);
+            const parsed = JSON.parse(text);
+            if (parsed && typeof parsed === 'object') {
+              return parsed;
+            }
+          } catch {
+            // Try next relay
+          }
+        }
+
+        return null;
+      }
+
+      // --- Input & Activity ID Parsing ---
+      function normalizeInputUrl(rawInput) {
+        let cleaned = rawInput.trim();
+        // If user pasted an <iframe> snippet, extract its src attribute
+        if (cleaned.includes('<iframe')) {
+          const srcMatch = cleaned.match(/src\s*=\s*["']([^"']+)["']/i);
+          if (srcMatch && srcMatch[1]) {
+            cleaned = srcMatch[1].trim();
+          }
+        }
+        return cleaned;
+      }
+
+      function buildOrderedCandidateUrls(normalizedInput, guid) {
+        const urls = [];
+        const addUnique = (u) => {
+          if (u && !urls.includes(u)) urls.push(u);
+        };
+
+        let langPrefix = '';
+        const langMatch = normalizedInput.match(/wordwall\.net\/([a-z]{2}(?:-[a-z]{2})?)\/(?:embed|resource)\//i);
+        if (langMatch && langMatch[1]) {
+          langPrefix = `/${langMatch[1].toLowerCase()}`;
+        }
+
+        // 1. Exact input URL (if it's an http(s) Wordwall page URL)
+        if (/^https?:\/\/(?:www\.)?wordwall\.net\//i.test(normalizedInput)) {
+          addUnique(normalizedInput);
+        }
+
+        // 2. /resource/{guid} equivalent preserving language prefix
+        if (langPrefix) {
+          addUnique(`https://wordwall.net${langPrefix}/resource/${guid}`);
+        }
+
+        // 3. Canonical /resource/{guid}
+        addUnique(`https://wordwall.net/resource/${guid}`);
+
+        // 4. Canonical /embed/{guid}
+        addUnique(`https://wordwall.net/embed/${guid}`);
+
+        return urls;
+      }
+
+      /**
+       * Extracts all candidate numeric activityIds from Wordwall HTML using strict regex patterns
+       * so query parameters like themeId=3 or templateId=46 are never falsely matched.
+       */
+      function extractCandidateActivityIds(html) {
+        const candidates = [];
+        const addId = (id) => {
+          if (id && /^\d{4,10}$/.test(id) && !candidates.includes(id)) {
+            candidates.push(id);
+          }
+        };
+
+        const patterns = [
+          /content-models\/(\d+)\//gi,
+          /["']?activityId["']?\s*[:=]\s*(?:Number\()?["']?(\d{4,10})["']?\)?/gi,
+          /["']?activity_id["']?\s*[:=]\s*(?:Number\()?["']?(\d{4,10})["']?\)?/gi,
+          /data-activity-id=["'](\d{4,10})["']/gi,
+          /\/play\/(\d{4,10})\//gi,
+        ];
+
+        for (const regex of patterns) {
+          let match;
+          while ((match = regex.exec(html)) !== null) {
+            addId(match[1]);
+          }
+        }
+
+        return candidates;
+      }
+
+      // --- Universal Wordwall JSON Parser ---
+      function extractTextFromNode(node) {
+        if (!node) return '';
+        if (typeof node === 'string' || typeof node === 'number') {
+          return cleanWordwallText(node);
+        }
+        if (typeof node === 'object') {
+          const textVal = cleanWordwallText(
+            node.text ?? node.title ?? node.term ?? node.word ?? node.label ?? node.value ?? ''
+          );
+          if (textVal) return textVal;
+          if (node.image) return '[Image]';
+          if (node.sound) return '[Audio]';
+        }
+        return '';
+      }
+
       function parseWordwallJsonModel(jsonObj) {
         const content = jsonObj?.content || jsonObj;
         const rows = [];
-        let modeDescription = 'Paires ordonnées (content.pairs)';
+        let modeDescription = 'Données extraites dans l’ordre du modèle JSON';
 
-        // 1. Standard Matching / Pairs (Template 46, etc.)
+        // 1. content.pairs (Matching pairs, Find the match, Match up, etc.)
         if (Array.isArray(content?.pairs) && content.pairs.length > 0) {
           content.pairs.forEach((pair, idx) => {
-            const pText = cleanWordwallText(pair?.primary?.text ?? pair?.primary ?? '');
-            const sText = cleanWordwallText(pair?.secondary?.text ?? pair?.secondary ?? '');
-            rows.push({
-              index: idx + 1,
-              primary: pText || (pair?.primary?.image ? '[Image]' : '—'),
-              secondary: sText || (pair?.secondary?.image ? '[Image]' : '—'),
-            });
-          });
-          modeDescription = `${rows.length} paires extraites dans l'ordre exact du JSON`;
-          return { rows, modeDescription };
-        }
-
-        // 2. Quiz / Multiple choice questions (content.questions)
-        if (Array.isArray(content?.questions) && content.questions.length > 0) {
-          content.questions.forEach((q, idx) => {
-            const qText = cleanWordwallText(q?.question?.text ?? q?.text ?? `Question ${idx + 1}`);
-            let answers = [];
-            if (Array.isArray(q?.answers)) {
-              const correctOnes = q.answers.filter((a) => a?.isCorrect || a?.correct);
-              const sourceList = correctOnes.length > 0 ? correctOnes : q.answers;
-              answers = sourceList.map((a) => cleanWordwallText(a?.text ?? a)).filter(Boolean);
-            }
-            rows.push({
-              index: idx + 1,
-              primary: qText || '—',
-              secondary: answers.length > 0 ? answers.join(' | ') : '—',
-            });
-          });
-          modeDescription = `${rows.length} questions extraites depuis content.questions`;
-          return { rows, modeDescription };
-        }
-
-        // 3. Generic items / definitions (content.items)
-        if (Array.isArray(content?.items) && content.items.length > 0) {
-          content.items.forEach((item, idx) => {
-            const pText = cleanWordwallText(
-              item?.term?.text ?? item?.primary?.text ?? item?.prompt?.text ?? item?.text ?? item?.title ?? ''
-            );
-            const sText = cleanWordwallText(
-              item?.definition?.text ?? item?.secondary?.text ?? item?.answer?.text ?? item?.description ?? ''
-            );
+            const pText = extractTextFromNode(pair?.primary);
+            const sText = extractTextFromNode(pair?.secondary);
             rows.push({
               index: idx + 1,
               primary: pText || `Élément #${idx + 1}`,
               secondary: sText || '—',
+              primaryImage: pair?.primary?.image || null,
+              secondaryImage: pair?.secondary?.image || null,
             });
           });
-          modeDescription = `${rows.length} éléments extraits depuis content.items`;
+          modeDescription = `${rows.length} paires extraites dans l'ordre exact (content.pairs)`;
           return { rows, modeDescription };
         }
 
-        // 4. Word list / Anagram / Hang-man (content.words)
-        if (Array.isArray(content?.words) && content.words.length > 0) {
-          content.words.forEach((w, idx) => {
-            const word = cleanWordwallText(typeof w === 'string' ? w : w?.word ?? w?.text ?? '');
-            const clue = cleanWordwallText(w?.clue ?? w?.hint ?? w?.definition ?? '');
+        // 2. content.questions (Quiz, Gameshow quiz, Maze chase, Airplane, etc.)
+        if (Array.isArray(content?.questions) && content.questions.length > 0) {
+          content.questions.forEach((q, idx) => {
+            const qText =
+              extractTextFromNode(q?.question) ||
+              cleanWordwallText(q?.text ?? q?.prompt ?? '') ||
+              `Question ${idx + 1}`;
+            let answers = [];
+            if (Array.isArray(q?.answers)) {
+              const correctOnes = q.answers.filter((a) => a?.isCorrect === true || a?.correct === true);
+              const targetAnswers = correctOnes.length > 0 ? correctOnes : q.answers;
+              answers = targetAnswers.map((a) => extractTextFromNode(a)).filter(Boolean);
+            }
             rows.push({
               index: idx + 1,
-              primary: word || '—',
-              secondary: clue || 'Mot cible',
+              primary: qText,
+              secondary: answers.length > 0 ? answers.join(' | ') : '—',
             });
           });
-          modeDescription = `${rows.length} mots extraits depuis content.words`;
+          modeDescription = `${rows.length} questions extraites dans l'ordre exact (content.questions)`;
           return { rows, modeDescription };
+        }
+
+        // 3. content.groups (Group sort)
+        if (Array.isArray(content?.groups) && content.groups.length > 0) {
+          let counter = 1;
+          content.groups.forEach((grp, gIdx) => {
+            const groupTitle = extractTextFromNode(grp?.title ?? grp?.name ?? grp) || `Groupe ${gIdx + 1}`;
+            const groupItems = Array.isArray(grp?.items) ? grp.items : [];
+            if (groupItems.length > 0) {
+              groupItems.forEach((it) => {
+                rows.push({
+                  index: counter++,
+                  primary: extractTextFromNode(it) || '—',
+                  secondary: groupTitle,
+                });
+              });
+            } else {
+              rows.push({
+                index: counter++,
+                primary: groupTitle,
+                secondary: 'Groupe vide',
+              });
+            }
+          });
+          modeDescription = `${rows.length} éléments classés par groupe (content.groups)`;
+          return { rows, modeDescription };
+        }
+
+        // 4. content.items / words / definitions / clues / sentences
+        const listKeys = ['items', 'words', 'definitions', 'clues', 'sentences'];
+        for (const key of listKeys) {
+          if (Array.isArray(content?.[key]) && content[key].length > 0) {
+            content[key].forEach((entry, idx) => {
+              if (typeof entry === 'string' || typeof entry === 'number') {
+                rows.push({
+                  index: idx + 1,
+                  primary: cleanWordwallText(entry),
+                  secondary: 'Élément ordonné',
+                });
+              } else if (entry && typeof entry === 'object') {
+                const pText =
+                  extractTextFromNode(entry.term) ||
+                  extractTextFromNode(entry.primary) ||
+                  extractTextFromNode(entry.word) ||
+                  extractTextFromNode(entry.prompt) ||
+                  extractTextFromNode(entry.question) ||
+                  extractTextFromNode(entry.text) ||
+                  extractTextFromNode(entry.title) ||
+                  `Élément #${idx + 1}`;
+
+                const sText =
+                  extractTextFromNode(entry.definition) ||
+                  extractTextFromNode(entry.secondary) ||
+                  extractTextFromNode(entry.clue) ||
+                  extractTextFromNode(entry.answer) ||
+                  extractTextFromNode(entry.hint) ||
+                  extractTextFromNode(entry.description) ||
+                  '—';
+
+                rows.push({
+                  index: idx + 1,
+                  primary: pText,
+                  secondary: sText,
+                });
+              }
+            });
+            modeDescription = `${rows.length} entrées extraites depuis content.${key}`;
+            return { rows, modeDescription };
+          }
+        }
+
+        // 5. Fallback text collector for any custom/exotic template structure
+        const collectedStrings = [];
+        function walkObject(obj) {
+          if (!obj || typeof obj !== 'object') return;
+          if (typeof obj.text === 'string') {
+            const cleaned = cleanWordwallText(obj.text);
+            if (cleaned) collectedStrings.push(cleaned);
+            return;
+          }
+          for (const val of Object.values(obj)) {
+            if (Array.isArray(val)) {
+              val.forEach(walkObject);
+            } else if (val && typeof val === 'object') {
+              walkObject(val);
+            }
+          }
+        }
+        walkObject(content);
+
+        if (collectedStrings.length > 0) {
+          collectedStrings.forEach((txt, idx) => {
+            rows.push({
+              index: idx + 1,
+              primary: txt,
+              secondary: 'Texte extrait',
+            });
+          });
+          modeDescription = `${rows.length} textes extraits depuis le modèle`;
         }
 
         return { rows, modeDescription };
       }
 
+      // --- Main Extraction Orchestrator ---
       async function handleExtraction(rawInput) {
-        const input = rawInput.trim();
-        if (!input) {
+        const normalizedInput = normalizeInputUrl(rawInput);
+        if (!normalizedInput) {
           setStatus('Colle d’abord un lien Wordwall valide.', 'error');
           return;
         }
 
         clearStatus();
-        setLoading(true, 'Analyse de l’URL...');
+        setLoading(true, 'Analyse du lien Wordwall...');
 
         try {
-          let cdnUrl = '';
-          let activityId = null;
-          let guid = null;
+          let resolvedCdnUrl = '';
+          let resolvedActivityId = null;
+          let resolvedGuid = null;
+          let validJson = null;
 
-          // Case A: User pasted direct CDN JSON link
-          const directCdnMatch = input.match(
+          // Case A: Direct CDN JSON URL pasted by user
+          const directCdnMatch = normalizedInput.match(
             /https?:\/\/user\.cdn\.wordwall\.net\/content-models\/(\d+)\/([a-f0-9]{32})\.json/i
           );
 
           if (directCdnMatch) {
-            activityId = directCdnMatch[1];
-            guid = directCdnMatch[2].toLowerCase();
-            cdnUrl = `https://user.cdn.wordwall.net/content-models/${activityId}/${guid}.json`;
+            resolvedActivityId = directCdnMatch[1];
+            resolvedGuid = directCdnMatch[2].toLowerCase();
+            resolvedCdnUrl = `https://user.cdn.wordwall.net/content-models/${resolvedActivityId}/${resolvedGuid}.json`;
+
+            validJson = await fetchValidCdnJson(resolvedCdnUrl, (msg) => setLoading(true, msg));
+            if (!validJson) {
+              throw new Error(`Impossible de récupérer un JSON valide depuis ${resolvedCdnUrl}`);
+            }
           } else {
-            // Case B: Standard Wordwall URL (/embed/, /resource/, etc.)
-            const guidMatch = input.match(/[a-f0-9]{32}/i);
+            // Case B: Standard Wordwall URL (/embed/, /resource/, or bare 32-char GUID)
+            const guidMatch = normalizedInput.match(/[a-f0-9]{32}/i);
             if (!guidMatch) {
               throw new Error(
-                'Identifiant GUID (32 caractères hexadécimaux) introuvable dans cette URL. Vérifie ton lien Wordwall.'
+                'Identifiant GUID (32 caractères hexadécimaux) introuvable dans ce lien. Vérifie l’URL Wordwall.'
               );
             }
-            guid = guidMatch[0].toLowerCase();
+            resolvedGuid = guidMatch[0].toLowerCase();
 
-            // Normalize target URL to fetch HTML
-            let targetPageUrl = input;
-            if (!/^https?:\/\//i.test(targetPageUrl)) {
-              targetPageUrl = `https://wordwall.net/resource/${guid}`;
+            const candidateUrls = buildOrderedCandidateUrls(normalizedInput, resolvedGuid);
+            const testedIds = new Set();
+            let lastFetchError = '';
+
+            for (let i = 0; i < candidateUrls.length; i++) {
+              const targetPageUrl = candidateUrls[i];
+              setLoading(
+                true,
+                `Inspection de la page Wordwall (${i + 1}/${candidateUrls.length}) pour trouver l'activityId...`
+              );
+
+              let html = '';
+              try {
+                html = await fetchHtmlViaRelays(targetPageUrl, (msg) => setLoading(true, msg));
+              } catch (err) {
+                lastFetchError = err.message;
+                continue;
+              }
+
+              const candidateIds = extractCandidateActivityIds(html);
+              for (const candidateId of candidateIds) {
+                if (testedIds.has(candidateId)) continue;
+                testedIds.add(candidateId);
+
+                const candidateCdnUrl = `https://user.cdn.wordwall.net/content-models/${candidateId}/${resolvedGuid}.json`;
+                setLoading(true, `Vérification du modèle CDN pour l'activityId ${candidateId}...`);
+
+                const jsonResult = await fetchValidCdnJson(candidateCdnUrl, (msg) => setLoading(true, msg));
+                if (jsonResult) {
+                  resolvedActivityId = candidateId;
+                  resolvedCdnUrl = candidateCdnUrl;
+                  validJson = jsonResult;
+                  break;
+                }
+              }
+
+              if (validJson) break;
             }
 
-            setLoading(true, 'Récupération de la page Wordwall pour trouver l’Activity ID...');
-            let html = await fetchViaProxyChain(targetPageUrl, false, (msg) => setLoading(true, msg));
-            activityId = extractActivityIdFromHtml(html);
-
-            // If /embed/ didn't expose activityId cleanly, try /resource/ fallback
-            if (!activityId && targetPageUrl.includes('/embed/')) {
-              const resourceUrl = targetPageUrl.replace('/embed/', '/resource/');
-              setLoading(true, 'Tentative via la page /resource/...');
-              html = await fetchViaProxyChain(resourceUrl, false, (msg) => setLoading(true, msg));
-              activityId = extractActivityIdFromHtml(html);
-            }
-
-            if (!activityId) {
+            if (!validJson) {
+              const detail =
+                testedIds.size > 0
+                  ? `IDs testés (${[...testedIds].join(', ')}) rejetés par le CDN.`
+                  : lastFetchError || 'Aucun activityId trouvé dans le HTML récupéré.';
               throw new Error(
-                'Impossible de détecter l’activityId dans le code source de la page. L’exercice est peut-être privé ou supprimé.'
+                `Impossible de résoudre automatiquement le modèle JSON pour ce lien. ${detail} Utilise le « Mode secours (JSON brut) » si besoin.`
               );
             }
-
-            cdnUrl = `https://user.cdn.wordwall.net/content-models/${activityId}/${guid}.json`;
           }
 
-          // Fetch JSON from CDN (direct first, then CORS proxy fallback)
-          setLoading(true, 'Téléchargement du fichier JSON depuis user.cdn.wordwall.net...');
-          const jsonText = await fetchViaProxyChain(cdnUrl, true, (msg) => setLoading(true, msg));
-
-          let parsedJson;
-          try {
-            parsedJson = JSON.parse(jsonText);
-          } catch (e) {
-            throw new Error('Le fichier récupéré depuis le CDN n’est pas un JSON valide.');
-          }
-
-          renderExtractedData(parsedJson, cdnUrl, activityId, guid);
-          setStatus('Extraction réussie ! Toutes les réponses sont affichées ci-dessous.', 'success');
+          renderExtractedData(validJson, resolvedCdnUrl, resolvedActivityId, resolvedGuid);
+          setStatus(
+            `Extraction réussie (Activity ID : ${resolvedActivityId}) ! Toutes les réponses sont affichées ci-dessous.`,
+            'success'
+          );
         } catch (err) {
           console.error(err);
           setStatus(err.message || 'Erreur inattendue lors de l’extraction.', 'error');
@@ -846,24 +1041,24 @@
         }
       }
 
+      // --- UI Rendering ---
       function renderExtractedData(jsonObj, cdnUrl = null, activityId = null, guid = null) {
         const { rows, modeDescription } = parseWordwallJsonModel(jsonObj);
 
         if (rows.length === 0) {
           throw new Error(
-            'Le JSON a bien été chargé, mais aucune paire ou question reconnue n’a été trouvée dans ce template.'
+            'Le JSON a bien été chargé, mais aucune donnée exploitable n’a été trouvée dans ce template.'
           );
         }
 
         currentState = {
-          cdnUrl: cdnUrl || 'JSON importé manuellement (Mode secours)',
+          cdnUrl: cdnUrl || '',
           activityId,
           guid,
           rawJson: jsonObj,
           rows,
         };
 
-        // Update CDN URL Card
         if (cdnUrl) {
           cdnUrlLink.textContent = cdnUrl;
           cdnUrlLink.href = cdnUrl;
@@ -871,14 +1066,13 @@
           cdnUrlLink.classList.add('text-emerald-400');
           copyCdnUrlBtn.disabled = false;
         } else {
-          cdnUrlLink.textContent = 'Source locale — Mode secours (JSON collé manuellement)';
+          cdnUrlLink.textContent = 'Source locale — Mode secours (JSON importé manuellement)';
           cdnUrlLink.href = '#';
           cdnUrlLink.classList.add('pointer-events-none', 'text-zinc-400');
           cdnUrlLink.classList.remove('text-emerald-400');
           copyCdnUrlBtn.disabled = true;
         }
 
-        // Metadata badges
         if (activityId) {
           badgeActivityId.textContent = `Activity ID: ${activityId}`;
           badgeActivityId.classList.remove('hidden');
@@ -896,7 +1090,6 @@
         badgeCount.textContent = `${rows.length} ${rows.length > 1 ? 'entrées' : 'entrée'}`;
         tableSubtitle.textContent = modeDescription;
 
-        // Reset filter & render rows
         searchInput.value = '';
         renderTableRows(rows);
 
@@ -924,7 +1117,7 @@
 
           tr.innerHTML = `
             <td class="py-3.5 pl-5 pr-3 font-mono text-xs text-zinc-500 tabular-nums select-none">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-zinc-900 border border-white/[0.06] text-zinc-400">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#181c20] border border-white/[0.06] text-zinc-400">
                 ${row.index}
               </span>
             </td>
@@ -1059,8 +1252,18 @@
           copyTextToClipboard(text, 'Ligne copiée !');
         }
       });
+
+      // Auto-run if ?url=... query parameter is present
+      window.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        const queryUrl = params.get('url');
+        if (queryUrl && queryUrl.trim()) {
+          urlInput.value = queryUrl.trim();
+          clearInputBtn.classList.remove('hidden');
+          handleExtraction(queryUrl.trim());
+        }
+      });
     })();
   </script>
 </body>
 </html>
-```
