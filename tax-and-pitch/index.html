@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tax &amp; Pitch — Simulateur de Vendeur &amp; Business IA</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- TOPBAR GLOBALE -->
+  <header class="topbar">
+    <div class="brand" id="btn-home" title="Retour au menu principal">
+      <div class="brand-logo">T&amp;P</div>
+      <div>
+        <h1>Tax &amp; Pitch</h1>
+        <span class="badge-version">V1 • GitHub Pages Ready</span>
+      </div>
+    </div>
+
+    <!-- HUD CARRIÈRE (VISIBLE EN MODE CARRIÈRE) -->
+    <div id="career-hud" class="career-hud hidden">
+      <div class="hud-pill">
+        <span class="hud-label">Jour</span>
+        <strong id="hud-day">1</strong>
+      </div>
+      <div class="hud-pill clock-pill">
+        <span class="hud-label">Heure</span>
+        <strong id="hud-clock">08:00</strong>
+        <div class="speed-controls">
+          <button class="btn-speed" data-speed="0" title="Pause">❚❚</button>
+          <button class="btn-speed active" data-speed="1" title="Normal (x1)">x1</button>
+          <button class="btn-speed" data-speed="2" title="Rapide (x2)">x2</button>
+        </div>
+      </div>
+      <div class="hud-pill money-pill">
+        <span class="hud-label">Trésorerie</span>
+        <strong id="hud-cash">2 500,00 €</strong>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-label">Klients.io</span>
+        <strong id="hud-rating">4.5 ★</strong>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-label">Popularité</span>
+        <strong id="hud-popularity">25%</strong>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div id="api-status-badge" class="api-badge offline" title="Statut des clés API">
+        <span class="dot"></span>
+        <span id="api-status-text">0 clé API</span>
+      </div>
+      <button id="btn-open-api" class="btn btn-secondary btn-sm">Clés API</button>
+      <button id="btn-open-save" class="btn btn-secondary btn-sm">Compte &amp; Save</button>
+    </div>
+  </header>
+
+  <!-- CONTENEUR PRINCIPAL -->
+  <main class="main-container">
+    <!-- ==================== VUE 1 : MENU PRINCIPAL ==================== -->
+    <section id="view-menu" class="view active">
+      <div class="hero-card">
+        <div class="hero-header">
+          <span class="pill-accent">Simulation IA • Négociation &amp; Gestion</span>
+          <h2>Vends n'importe quoi. Survie au fisc.</h2>
+          <p>Convaincs des clients générés par IA au téléphone, gère tes usines, tes matériaux, tes avis évolutifs et encaisse les taxes à la carte.</p>
+        </div>
+
+        <!-- PROFIL JOUEUR RAPIDE -->
+        <div class="profile-bar">
+          <div class="profile-info">
+            <div class="avatar-circle" id="menu-avatar">PDG</div>
+            <div>
+              <strong id="menu-username">Entrepreneur Anonyme</strong>
+              <small id="menu-sub">Sauvegarde locale active • Prêt pour Cloud BDD</small>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <button id="btn-menu-login" class="btn btn-secondary btn-sm">Changer de profil</button>
+            <button id="btn-resume-career" class="btn btn-primary btn-sm hidden">Reprendre Carrière (Jour <span id="resume-day-num">1</span>)</button>
+          </div>
+        </div>
+
+        <!-- GRILLE DES 3 MODES DE JEU -->
+        <div class="modes-grid">
+          <!-- MODE 1 : IA IMPOSE -->
+          <div class="mode-card">
+            <div class="mode-tag casual">Casual • 1 Client = 1 Objet</div>
+            <h3>1. L'IA Impose</h3>
+            <p>L'IA te balance un produit aléatoire et sa fiche technique. Décroche l'appel et convaincs le client avant qu'il raccroche.</p>
+            <div class="mode-options">
+              <label class="checkbox-row">
+                <input type="checkbox" id="opt-wtf-mode" />
+                <span>Activer les <strong>Items WTF</strong> (objets absurdes)</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="opt-ai-custom-func" />
+                <span>M'autoriser à ajouter une <strong>fonction custom</strong></span>
+              </label>
+              <div class="select-row">
+                <label for="casual-ai-diff-1">Niveau du client :</label>
+                <select id="casual-ai-diff-1">
+                  <option value="0">0 - Ultra Dupe (Gobe tout)</option>
+                  <option value="1">1 - Souple (Facile)</option>
+                  <option value="2" selected>2 - Normal (Pose des questions)</option>
+                  <option value="3">3 - Coriace (Méfiant)</option>
+                  <option value="4">4 - Requin (Impardonnable)</option>
+                </select>
+              </div>
+            </div>
+            <button id="btn-start-mode1" class="btn btn-primary full-width">Lancer IA Impose</button>
+          </div>
+
+          <!-- MODE 2 : PITCH LIBRE -->
+          <div class="mode-card">
+            <div class="mode-tag casual">Casual • 1 Client = 1 Objet</div>
+            <h3>2. Pitch Libre</h3>
+            <p>Écris le nom de n'importe quel objet (et une fonction bonus). L'IA génère ses specs instantanément et tu dois le vendre.</p>
+            <div class="mode-options">
+              <input type="text" id="custom-item-input" class="input-field" placeholder="Ex: Parapluie anti-gravité, Grille-pain..." />
+              <input type="text" id="custom-func-input" class="input-field" placeholder="Fonction bonus (optionnel)..." />
+              <div class="select-row">
+                <label for="casual-ai-diff-2">Niveau du client :</label>
+                <select id="casual-ai-diff-2">
+                  <option value="0">0 - Ultra Dupe (Gobe tout)</option>
+                  <option value="1">1 - Souple (Facile)</option>
+                  <option value="2" selected>2 - Normal (Pose des questions)</option>
+                  <option value="3">3 - Coriace (Méfiant)</option>
+                  <option value="4">4 - Requin (Impardonnable)</option>
+                </select>
+              </div>
+            </div>
+            <button id="btn-start-mode2" class="btn btn-primary full-width">Générer &amp; Appeler</button>
+          </div>
+
+          <!-- MODE 3 : CARRIÈRE -->
+          <div class="mode-card featured">
+            <div class="mode-tag career">Carrière • Simulation Complète</div>
+            <h3>3. Mode Carrière</h3>
+            <p>Crée ta boîte sur-mesure avec le Mentor IA. Choisis tes usines, matériaux, taxes à la carte, R&amp;D, pubs, employés et gère les avis évolutifs.</p>
+            <div class="mode-highlights">
+              <span>• Journées accélérées (08h → 20h)</span>
+              <span>• Ventes passives + Appels entrants</span>
+              <span>• Avis Klients.io évolutifs (J+2 à J+5)</span>
+              <span>• Rembobinage Temps ÷ 2 au Game Over</span>
+            </div>
+            <button id="btn-setup-career" class="btn btn-accent full-width">Nouvelle Carrière</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VUE 2 : SETUP CARRIÈRE & CHATBOT MENTOR ==================== -->
+    <section id="view-career-setup" class="view">
+      <div class="setup-layout">
+        <!-- COLONNE GAUCHE : PARAMÈTRES DIFFICULTÉ & TAXES À LA CARTE -->
+        <div class="card">
+          <h3>1. Paramètres de la Partie</h3>
+          <div class="form-group">
+            <label for="company-name-input">Nom de ton entreprise</label>
+            <input type="text" id="company-name-input" class="input-field" placeholder="Ex: NovaTech, Maison Filion..." value="Apex Industries" />
+          </div>
+
+          <div class="form-group">
+            <label for="career-ai-diff">Difficulté psychologique des clients (Bots)</label>
+            <select id="career-ai-diff" class="input-field">
+              <option value="0">0 - Ultra Dupe (Croient même que ton parapluie vole)</option>
+              <option value="1">1 - Souple (Indulgents, achètent facilement)</option>
+              <option value="2" selected>2 - Normal (Pose des questions, avis réalistes)</option>
+              <option value="3">3 - Coriace (Négocient sec, repèrent les mythos)</option>
+              <option value="4">4 - Requin Impardonnable (Zéro pitié, avis assassins)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div class="label-with-presets">
+              <label>Taxes &amp; Charges à la carte</label>
+              <div class="preset-btns">
+                <button type="button" class="btn-chip" data-tax-preset="chill">Paradis Fiscal</button>
+                <button type="button" class="btn-chip active" data-tax-preset="balanced">Équilibré (Fun)</button>
+                <button type="button" class="btn-chip danger" data-tax-preset="macron">France à Macron</button>
+              </div>
+            </div>
+            <div class="tax-checklist" id="tax-checklist">
+              <label class="checkbox-row">
+                <input type="checkbox" name="tax" value="tva" checked />
+                <span><strong>TVA (20%)</strong> — Prélevée sur le chiffre d'affaires</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" name="tax" value="urssaf" checked />
+                <span><strong>Cotisations URSSAF (22%)</strong> — Charges sociales</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" name="tax" value="rent" checked />
+                <span><strong>Loyer &amp; Énergie (85 €/jour)</strong> — Frais fixes quotidiens</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" name="tax" value="transport" checked />
+                <span><strong>Transport &amp; Logistique</strong> — Coût par colis expédié</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" name="tax" value="rnd" />
+                <span><strong>Coût de lancement / R&amp;D</strong> — Amortissement initial</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" name="tax" value="ads_dep" />
+                <span><strong>Dépendance Pub</strong> — Trafic réduit sans campagne active</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" name="tax" value="macron_events" />
+                <span><strong>Aléas France (Grèves, Contrôles, Inflation)</strong></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLONNE DROITE : MENTOR IA (CHATBOT DE CRÉATION PRODUIT & USINES) -->
+        <div class="card mentor-card">
+          <div class="mentor-header">
+            <div>
+              <h3>2. Mentor IA — Architecte d'Entreprise</h3>
+              <p>Explique ton secteur et ton premier produit (physique ou numérique). L'IA va te poser des questions puis te proposer 5 usines et matériaux.</p>
+            </div>
+            <button id="btn-quick-setup" class="btn btn-secondary btn-sm" title="Générer une config rapide">Config Express</button>
+          </div>
+
+          <div class="sector-chips">
+            <button type="button" class="btn-chip sector-pick" data-sector="Électronique & High-Tech">Électronique</button>
+            <button type="button" class="btn-chip sector-pick" data-sector="Mode & Couture Artisanale">Mode / Couture</button>
+            <button type="button" class="btn-chip sector-pick" data-sector="Jeux Vidéo & Logiciels (Numérique)">Jeux Vidéo / Numérique</button>
+            <button type="button" class="btn-chip sector-pick" data-sector="Gadgets & Maison">Gadgets / Maison</button>
+          </div>
+
+          <div id="mentor-chat-log" class="chat-log mentor-log"></div>
+
+          <!-- PANNEAU DE SÉLECTION USINE + MATÉRIAU + PRIX (APPARAÎT QUAND L'IA A COMPRIS) -->
+          <div id="factory-selection-panel" class="factory-panel hidden">
+            <h4>Configuration de Production Validée par l'IA</h4>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="select-factory">Choix de l'Usine / Infrastructure (5 choix)</label>
+                <select id="select-factory" class="input-field"></select>
+                <small id="factory-desc" class="helper-text"></small>
+              </div>
+              <div class="form-group">
+                <label for="select-material">Choix des Matériaux / Composants</label>
+                <select id="select-material" class="input-field"></select>
+                <small id="material-desc" class="helper-text"></small>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Coût de prod unitaire</label>
+                <div id="calc-unit-cost" class="stat-box">0,00 €</div>
+              </div>
+              <div class="form-group">
+                <label for="input-sell-price">Ton prix de vente (€)</label>
+                <input type="number" id="input-sell-price" class="input-field" min="1" step="1" value="49" />
+              </div>
+              <div class="form-group">
+                <label>Marge brute estimée</label>
+                <div id="calc-unit-margin" class="stat-box positive">+0,00 €</div>
+              </div>
+            </div>
+            <div id="equipment-warning-box" class="warning-box hidden"></div>
+            <button id="btn-launch-career" class="btn btn-accent full-width">Lancer l'Entreprise (Jour 1 — 08:00)</button>
+          </div>
+
+          <form id="mentor-chat-form" class="chat-input-row">
+            <input type="text" id="mentor-input" class="input-field" placeholder="Ex: Je veux vendre des casques VR légers pour le gaming..." required />
+            <button type="submit" class="btn btn-primary">Envoyer</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VUE 3 : INTERFACE D'APPEL (CASUAL & CARRIÈRE) ==================== -->
+    <section id="view-call" class="view">
+      <div class="call-top-banner">
+        <div class="caller-identity">
+          <div class="caller-avatar" id="caller-avatar">CL</div>
+          <div>
+            <div class="caller-name-row">
+              <strong id="caller-name">Client Entrant</strong>
+              <span id="caller-badge" class="profile-badge">Profil Standard</span>
+              <span id="call-mode-pill" class="mode-badge">Appel en direct</span>
+            </div>
+            <small id="caller-subtitle">En ligne • Budget inconnu</small>
+          </div>
+        </div>
+
+        <!-- JAUGE DE CONFIANCE / CONVICTION -->
+        <div class="trust-meter-container">
+          <div class="trust-header">
+            <span>Jauge de Conviction</span>
+            <strong id="trust-value">50%</strong>
+          </div>
+          <div class="trust-bar-bg">
+            <div id="trust-bar-fill" class="trust-bar-fill" style="width: 50%"></div>
+          </div>
+        </div>
+
+        <div class="call-header-actions">
+          <button id="btn-back-to-office" class="btn btn-secondary btn-sm hidden" title="Mettre l'appel en attente pour gérer l'entreprise">Onglets Entreprise</button>
+          <button id="btn-close-deal" class="btn btn-success btn-sm" disabled>Conclure la vente</button>
+          <button id="btn-hangup-call" class="btn btn-danger btn-sm">Raccrocher</button>
+        </div>
+      </div>
+
+      <div class="call-workspace">
+        <!-- COLONNE GAUCHE : FICHE PRODUIT + QUÊTE BONUS -->
+        <aside class="call-sidebar-left">
+          <div class="card compact-card">
+            <div class="card-title-row">
+              <h4>Produit à vendre</h4>
+              <span id="call-product-price" class="price-tag">0 €</span>
+            </div>
+            <strong id="call-product-name" class="product-title">Produit</strong>
+            <p id="call-product-desc" class="product-desc">Chargement de la fiche...</p>
+            <div id="call-product-specs" class="specs-list"></div>
+
+            <!-- AJOUT FONCTION CUSTOM (SI ACTIVÉ EN MODE 1) -->
+            <div id="custom-func-adder" class="custom-func-box hidden">
+              <input type="text" id="ingame-custom-func" class="input-field input-sm" placeholder="Ajouter une fonction..." />
+              <button id="btn-apply-custom-func" class="btn btn-secondary btn-sm">Ajouter</button>
+            </div>
+          </div>
+
+          <!-- QUÊTE BONUS PENDANT L'APPEL -->
+          <div class="card compact-card quest-card">
+            <div class="card-title-row">
+              <h4>Quête Bonus</h4>
+              <span id="quest-reward-badge" class="reward-tag">+0 €</span>
+            </div>
+            <p id="quest-description" class="quest-text">Aucune quête active.</p>
+            <div id="quest-status" class="quest-status pending">En cours (si vente conclue)</div>
+          </div>
+
+          <!-- PRÉPARATION V2 MICRO / TTS -->
+          <div class="card compact-card v2-teaser">
+            <div class="card-title-row">
+              <span>Micro &amp; Voix Client</span>
+              <span class="badge-v2">C2 / V2</span>
+            </div>
+            <small>Synthèse vocale par profil et reconnaissance micro prévus dans la C2. Clavier actif.</small>
+          </div>
+        </aside>
+
+        <!-- COLONNE CENTRALE : CONVERSATION TÉLÉPHONIQUE -->
+        <div class="card call-chat-card">
+          <div id="call-chat-log" class="chat-log call-log"></div>
+          <form id="call-chat-form" class="chat-input-row">
+            <input type="text" id="call-message-input" class="input-field" placeholder="Parle au client, argumente, réponds à ses objections..." autocomplete="off" required />
+            <button type="submit" id="btn-send-pitch" class="btn btn-primary">Dire</button>
+          </form>
+        </div>
+
+        <!-- COLONNE DROITE : MÉMOIRE PSYCHOLOGIQUE (VERT / ROUGE) -->
+        <aside class="call-sidebar-right">
+          <div class="card compact-card psych-card">
+            <h4>Analyse Psychologique (En direct)</h4>
+            <p class="helper-text">L'IA mémorise ces points. Réutilise les points verts pour booster ta conviction !</p>
+
+            <div class="psych-block green-block">
+              <h5>Ce que le client aime (+)</h5>
+              <ul id="psych-likes-list" class="psych-list">
+                <li class="empty-item">Aucun indice détecté pour l'instant...</li>
+              </ul>
+            </div>
+
+            <div class="psych-block red-block">
+              <h5>Ce qu'il déteste / Blocages (-)</h5>
+              <ul id="psych-dislikes-list" class="psych-list">
+                <li class="empty-item">Aucun blocage détecté pour l'instant...</li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VUE 4 : DASHBOARD CARRIÈRE ==================== -->
+    <section id="view-career" class="view">
+      <!-- ALERTE APPEL ENTRANT -->
+      <div id="incoming-call-banner" class="incoming-banner hidden">
+        <div class="incoming-info">
+          <span class="ring-icon">📞</span>
+          <div>
+            <strong id="incoming-caller-name">Appel client entrant !</strong>
+            <p id="incoming-caller-preview">Un client souhaite des infos sur ton produit avant d'acheter.</p>
+          </div>
+        </div>
+        <div class="incoming-actions">
+          <button id="btn-answer-call" class="btn btn-success">Décrocher</button>
+          <button id="btn-ignore-call" class="btn btn-secondary">Laisser sonner</button>
+        </div>
+      </div>
+
+      <!-- NAVIGATION DES ONGLETS CARRIÈRE -->
+      <nav class="career-tabs">
+        <button class="tab-btn active" data-tab="tab-overview">Vue d'ensemble &amp; Livraisons</button>
+        <button class="tab-btn" data-tab="tab-production">Usines, Matériaux &amp; Équipement</button>
+        <button class="tab-btn" data-tab="tab-rnd">R&amp;D &amp; Nouveaux Produits</button>
+        <button class="tab-btn" data-tab="tab-marketing">Pubs, Employés &amp; Banque</button>
+        <button class="tab-btn" data-tab="tab-reviews">Avis Klients.io <span id="tab-reviews-count" class="pill-count">0</span></button>
+      </nav>
+
+      <!-- ONGLET 1 : VUE D'ENSEMBLE & LIVRAISONS EN TEMPS RÉEL -->
+      <div id="tab-overview" class="tab-content active">
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <span class="kpi-label">Ventes Aujourd'hui</span>
+            <strong id="kpi-sales-today">0</strong>
+            <small id="kpi-passive-rate">~0 ventes passives/jour</small>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Chiffre d'Affaires (Jour)</span>
+            <strong id="kpi-revenue-today">0,00 €</strong>
+            <small id="kpi-net-est">Net estimé : 0,00 €</small>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Produit Actif</span>
+            <strong id="kpi-active-product">—</strong>
+            <small id="kpi-product-price">Prix : 0 € | Coût : 0 €</small>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Dette Bancaire</span>
+            <strong id="kpi-debt">0,00 €</strong>
+            <small id="kpi-daily-charges">Charges fixes : 0 €/j</small>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- LIVRAISONS EN TEMPS RÉEL -->
+          <div class="card">
+            <div class="card-title-row">
+              <h4>Livraisons &amp; Commandes en temps réel</h4>
+              <span class="badge-live">LIVE</span>
+            </div>
+            <div id="deliveries-feed" class="feed-list">
+              <p class="empty-state">En attente des premières commandes...</p>
+            </div>
+          </div>
+
+          <!-- JOURNAL D'ACTIVITÉ & ÉVÉNEMENTS -->
+          <div class="card">
+            <div class="card-title-row">
+              <h4>Journal de l'Entreprise</h4>
+              <button id="btn-force-end-day" class="btn btn-secondary btn-sm">Terminer la journée (20h)</button>
+            </div>
+            <div id="company-events-log" class="feed-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET 2 : USINES, MATÉRIAUX & ÉQUIPEMENT PRÉREQUIS -->
+      <div id="tab-production" class="tab-content">
+        <div class="grid-2">
+          <div class="card">
+            <h4>Usine &amp; Matériaux Actuels</h4>
+            <div class="form-group">
+              <label for="career-factory-select">Usine / Infrastructure</label>
+              <select id="career-factory-select" class="input-field"></select>
+              <small id="career-factory-info" class="helper-text"></small>
+            </div>
+            <div class="form-group">
+              <label for="career-material-select">Qualité des Matériaux / Composants</label>
+              <select id="career-material-select" class="input-field"></select>
+              <small id="career-material-info" class="helper-text"></small>
+            </div>
+            <div class="form-group">
+              <label for="career-price-input">Prix de vente catalogue (€)</label>
+              <div class="inline-row">
+                <input type="number" id="career-price-input" class="input-field" min="1" />
+                <button id="btn-update-price" class="btn btn-primary">Appliquer</button>
+              </div>
+              <small id="career-margin-summary" class="helper-text"></small>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>Équipement &amp; Matériel Prérequis</h4>
+            <p class="helper-text">Certaines productions nécessitent du matériel spécifique (PC dev, machine à coudre, licences, outillage). Sans eux, la cadence est bridée.</p>
+            <div id="equipment-list" class="cards-stack"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET 3 : R&D & NOUVEAUX PRODUITS -->
+      <div id="tab-rnd" class="tab-content">
+        <div class="grid-2">
+          <div class="card">
+            <h4>Lancer une Recherche / Nouveau Produit (IA)</h4>
+            <p class="helper-text">Demande à ton équipe R&amp;D de développer un nouveau produit ou service numérique (ex: <em>Carte Graphique RTX maison, Abonnement Cloud, Veste chauffante...</em>).</p>
+            <form id="rnd-form" class="form-stack">
+              <input type="text" id="rnd-idea-input" class="input-field" placeholder="Quel nouveau produit veux-tu développer ?" required />
+              <button type="submit" class="btn btn-accent">Étudier la faisabilité avec l'IA</button>
+            </form>
+            <div id="rnd-active-box" class="rnd-box hidden"></div>
+          </div>
+
+          <div class="card">
+            <h4>Catalogue de tes Produits Débloqués</h4>
+            <p class="helper-text">Sélectionne le produit phare mis en avant pour les ventes et appels.</p>
+            <div id="unlocked-products-list" class="cards-stack"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET 4 : PUBS, EMPLOYÉS & BANQUE -->
+      <div id="tab-marketing" class="tab-content">
+        <div class="grid-3">
+          <!-- CAMPAGNES PUB -->
+          <div class="card">
+            <h4>Campagnes Publicitaires</h4>
+            <p class="helper-text">Booste ta popularité et le volume de clients.</p>
+            <div id="ads-list" class="cards-stack"></div>
+          </div>
+
+          <!-- EMPLOYÉS & COMPÉTENCES -->
+          <div class="card">
+            <h4>Équipe &amp; Compétences</h4>
+            <p class="helper-text">Embauche ou forme-toi pour augmenter la qualité et les ventes.</p>
+            <div id="staff-list" class="cards-stack"></div>
+          </div>
+
+          <!-- BANQUE & CRÉDITS -->
+          <div class="card">
+            <h4>Banque Centrale</h4>
+            <p class="helper-text">Taux d'intérêt indexé sur ta note <strong>Klients.io</strong>.</p>
+            <div class="bank-summary">
+              <div><span>Plafond de crédit :</span> <strong id="bank-limit">3 000 €</strong></div>
+              <div><span>Taux d'intérêt :</span> <strong id="bank-rate">8%</strong></div>
+              <div><span>Dette actuelle :</span> <strong id="bank-current-debt">0 €</strong></div>
+            </div>
+            <div class="bank-actions">
+              <button class="btn btn-secondary full-width btn-loan" data-amount="1000">Emprunter 1 000 €</button>
+              <button class="btn btn-secondary full-width btn-loan" data-amount="3000">Emprunter 3 000 €</button>
+              <button id="btn-repay-loan" class="btn btn-success full-width">Rembourser 1 000 €</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET 5 : AVIS KLIENTS.IO -->
+      <div id="tab-reviews" class="tab-content">
+        <div class="card">
+          <div class="reviews-header">
+            <div>
+              <h3>Klients.io — Avis Vérifiés de ta Boutique</h3>
+              <p class="helper-text">Attention : les clients mettent à jour leur avis 2 à 5 jours après réception selon la vraie qualité de ton usine et de tes matériaux !</p>
+            </div>
+            <div class="rating-big">
+              <strong id="reviews-avg-big">4.5 ★</strong>
+              <span id="reviews-total-count">0 avis</span>
+            </div>
+          </div>
+          <div id="reviews-feed" class="reviews-list">
+            <p class="empty-state">Aucun avis client pour le moment.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALE 1 : CONFIGURATION MULTI-API (GROQ & OPENROUTER) ==================== -->
+  <div id="modal-api" class="modal hidden">
+    <div class="modal-backdrop" data-close-modal="modal-api"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3>Routeur Multi-API (Groq + OpenRouter)</h3>
+        <button class="btn-close" data-close-modal="modal-api">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-banner">
+          <strong>Rotation &amp; Fallback Auto :</strong> Si une clé atteint la limite <code>429 Rate Limit</code>, le jeu bascule instantanément sur la clé ou le modèle suivant. Tes clés sont stockées uniquement dans ton navigateur (jamais publiées sur GitHub).
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h4>1. Import Rapide Clés Groq (1 clic)</h4>
+            <p class="helper-text">Colle tes clés Groq (une par ligne, même avec des labels entre parenthèses).</p>
+            <textarea id="bulk-groq-keys" class="input-field textarea-code" rows="6" placeholder="gsk_xxxx (mon-compte-1)&#10;gsk_yyyy (mon-compte-2)"></textarea>
+            <div class="inline-row mt-8">
+              <button id="btn-import-groq-keys" class="btn btn-primary">Ajouter les clés Groq</button>
+              <button id="btn-clear-groq-keys" class="btn btn-danger btn-sm">Tout vider</button>
+            </div>
+
+            <div class="form-group mt-16">
+              <label for="groq-model-priority">Modèle Groq Principal</label>
+              <select id="groq-model-priority" class="input-field">
+                <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (Puissant • 30 RPM)</option>
+                <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b (Rapide &amp; Malin • 30 RPM)</option>
+                <option value="openai/gpt-oss-20b">openai/gpt-oss-20b (Léger • 30 RPM)</option>
+                <option value="allam-2-7b">allam-2-7b (Haut quota 7K/j)</option>
+                <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <h4>2. Fallback OpenRouter (Optionnel)</h4>
+            <p class="helper-text">Utilisé automatiquement si toutes les clés Groq sont saturées.</p>
+            <div class="form-group">
+              <label for="openrouter-key-input">Clé API OpenRouter</label>
+              <input type="password" id="openrouter-key-input" class="input-field" placeholder="sk-or-v1-..." />
+            </div>
+            <div class="form-group">
+              <label for="openrouter-model-input">Modèle OpenRouter</label>
+              <input type="text" id="openrouter-model-input" class="input-field" value="meta-llama/llama-3.3-70b-instruct:free" />
+            </div>
+
+            <h4>Clés enregistrées (<span id="saved-keys-count">0</span>)</h4>
+            <div id="saved-keys-list" class="keys-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-api-settings" class="btn btn-accent">Enregistrer la configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 2 : COMPTE & SAUVEGARDE JSON CRYPTÉE ==================== -->
+  <div id="modal-save" class="modal hidden">
+    <div class="modal-backdrop" data-close-modal="modal-save"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Profil &amp; Sauvegarde Cryptée (AES-GCM)</h3>
+        <button class="btn-close" data-close-modal="modal-save">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="profile-username-input">Pseudo PDG</label>
+          <div class="inline-row">
+            <input type="text" id="profile-username-input" class="input-field" placeholder="Ton pseudo..." />
+            <button id="btn-save-profile" class="btn btn-primary">Valider</button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <h4>Export / Import JSON Crypté (Anti-Triche)</h4>
+        <p class="helper-text">Exporte ta carrière (et tes clés API) dans un fichier <code>.json</code> chiffré par mot de passe pour jouer sur un autre appareil.</p>
+        <div class="form-group">
+          <label for="crypto-password">Mot de passe de chiffrement</label>
+          <input type="password" id="crypto-password" class="input-field" placeholder="Choisis un mot de passe..." />
+        </div>
+        <div class="grid-2">
+          <button id="btn-export-encrypted" class="btn btn-accent">Exporter .JSON Crypté</button>
+          <label class="btn btn-secondary file-btn">
+            Importer .JSON Crypté
+            <input type="file" id="input-import-encrypted" accept=".json" hidden />
+          </label>
+        </div>
+        <p id="crypto-feedback" class="helper-text mt-8"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 3 : BILAN DE FIN DE JOURNÉE (20H) ==================== -->
+  <div id="modal-day-summary" class="modal hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Bilan du Jour <span id="summary-day-num">1</span> (20:00)</h3>
+      </div>
+      <div class="modal-body">
+        <div id="day-receipt" class="receipt-box"></div>
+        <div id="day-review-updates" class="mt-12"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-next-day" class="btn btn-accent full-width">Passer au Jour Suivant (08:00)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 4 : GAME OVER & REMBOBINAGE (TEMPS ÷ 2) ==================== -->
+  <div id="modal-gameover" class="modal hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="text-danger">FAILLITE — Liquidation Judiciaire</h3>
+      </div>
+      <div class="modal-body">
+        <p id="gameover-reason">Ta trésorerie est dans le rouge et la banque refuse tout nouveau crédit.</p>
+        <div class="gameover-stats">
+          <div>Jour atteint : <strong id="go-day-reached">1</strong></div>
+          <div>Point de retour (Temps ÷ 2) : <strong id="go-rewind-day">Jour 1</strong></div>
+        </div>
+      </div>
+      <div class="modal-footer grid-2">
+        <button id="btn-rewind-time" class="btn btn-accent">Rembobiner (Temps ÷ 2)</button>
+        <button id="btn-restart-zero" class="btn btn-danger">Recommencer à Zéro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/prompts.js"></script>
+  <script src="js/economy.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
