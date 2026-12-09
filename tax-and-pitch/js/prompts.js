@@ -384,8 +384,7 @@ Réponds UNIQUEMENT en JSON valide :
     const diff = window.GAME_CONFIG.AI_DIFFICULTIES[aiDiffLevel] || window.GAME_CONFIG.AI_DIFFICULTIES[2];
     const activeAddons = (product.addons || []).filter(a => a.active !== false);
     const addonsText = activeAddons.length
-      ? activeAddons.map(a => `[id="${a.id}"] ${a.name} (+${a.price} €) : ${a.desc}`).join("
-")
+      ? activeAddons.map(a => `[id="${a.id}"] ${a.name} (+${a.price} €) : ${a.desc}`).join("\n")
       : "Aucune option supplémentaire configurée.";
 
     const questRule = quest && questStatus === "pending"
