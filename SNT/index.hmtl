@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <title>Titre de la page</title>
+  <h1>Les différents langage de programmation</h1>
+</head>
+<body>
+<div>
+<h3>Python</h3>
+  <p>dz</p>
+</div>
+<div>
+<h3>Le C</h3>
+  <p>dzs</p>
+</div>
+<div>
+<h3>Rust</h3>
+  <p>blablabla</p>
+</div>
+  
+  <p></p>
+</body>
+<footer>
+
+</footer>
+</html>
